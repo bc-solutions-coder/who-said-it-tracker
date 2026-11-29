@@ -1,4 +1,4 @@
-import type { CreateQuoteInput, Person, Quote } from '@wsi/shared'
+import type { CreateQuoteInput, Person, Quote } from '@quotable/shared'
 import { createApp } from './app'
 import type { Config } from './config'
 import { openDb } from './db/client'

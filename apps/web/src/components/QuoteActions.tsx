@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import type { Quote } from '@wsi/shared'
+import type { Quote } from '@quotable/shared'
 import { useState } from 'react'
 import { messageFor } from '../lib/errors'
 import { useDeleteQuote } from '../lib/queries'

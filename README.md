@@ -1,4 +1,4 @@
-# Who Said It
+# Quotable
 
 A private PWA for our friend group to capture memorable quotes: who said it, what they said, and the context.
 

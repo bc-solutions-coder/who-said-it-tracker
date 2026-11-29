@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { normalizeTag, TAGS_PER_QUOTE_MAX } from '@wsi/shared'
+import { normalizeTag, TAGS_PER_QUOTE_MAX } from '@quotable/shared'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { tagsQuery } from '../lib/queries'
 import { inputClass } from './ui'

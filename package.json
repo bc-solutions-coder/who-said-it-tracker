@@ -1,19 +1,19 @@
 {
-  "name": "who-said-it",
+  "name": "quotable",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n server,web -c blue,magenta \"pnpm --filter @wsi/server dev\" \"pnpm --filter @wsi/web dev\"",
-    "build": "pnpm --filter @wsi/web build && pnpm --filter @wsi/server build",
-    "start": "pnpm --filter @wsi/server start",
+    "dev": "concurrently -n server,web -c blue,magenta \"pnpm --filter @quotable/server dev\" \"pnpm --filter @quotable/web dev\"",
+    "build": "pnpm --filter @quotable/web build && pnpm --filter @quotable/server build",
+    "start": "pnpm --filter @quotable/server start",
     "test": "vitest run",
-    "test:e2e": "pnpm --filter @wsi/web test:e2e",
+    "test:e2e": "pnpm --filter @quotable/web test:e2e",
     "typecheck": "pnpm -r typecheck",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "db:generate": "pnpm --filter @wsi/server db:generate",
+    "db:generate": "pnpm --filter @quotable/server db:generate",
     "prepare": "husky"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const PREFIX = 'wsi:draft:'
+const PREFIX = 'quotable:draft:'
 export const quoteDraftKey = {
   create: 'quote:new',
   edit: (quoteId: string) => `quote:edit:${quoteId}`,

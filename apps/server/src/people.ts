@@ -6,7 +6,7 @@ import {
   personNameKey,
   updatePersonInput,
   type Person,
-} from '@wsi/shared'
+} from '@quotable/shared'
 import type { Db } from './db/client'
 import { people, quotes, users } from './db/schema'
 import { ApiError, notFound } from './http'

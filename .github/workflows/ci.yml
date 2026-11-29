@@ -21,7 +21,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm --filter @wsi/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @quotable/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -40,16 +40,16 @@ jobs:
           context: .
           push: false
           load: true
-          tags: who-said-it:ci
+          tags: quotable:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Container starts, migrates and reports healthy
         run: |
-          docker run -d --name wsi -e ADMIN_REMOTE_USERS=ci who-said-it:ci
+          docker run -d --name quotable -e ADMIN_REMOTE_USERS=ci quotable:ci
           for i in $(seq 1 30); do
-            status=$(docker inspect -f '{{.State.Health.Status}}' wsi)
+            status=$(docker inspect -f '{{.State.Health.Status}}' quotable)
             [ "$status" = healthy ] && exit 0
             sleep 2
           done
-          docker logs wsi
+          docker logs quotable
           exit 1

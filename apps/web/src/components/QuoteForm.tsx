@@ -1,4 +1,8 @@
-import { QUOTE_CONTEXT_MAX, QUOTE_TEXT_MAX, type PersonRef } from '@wsi/shared'
+import {
+  QUOTE_CONTEXT_MAX,
+  QUOTE_TEXT_MAX,
+  type PersonRef,
+} from '@quotable/shared'
 import { useId, useState, type FormEvent } from 'react'
 import type { FieldErrors } from '../lib/errors'
 import { PersonPicker } from './PersonPicker'

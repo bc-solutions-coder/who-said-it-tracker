@@ -20,13 +20,13 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 COPY . .
 RUN pnpm build
 # A self-contained copy of the server with only its production dependencies.
-RUN pnpm --filter @wsi/server deploy --prod /out
+RUN pnpm --filter @quotable/server deploy --prod /out
 
 # ---- runtime ----
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production \
     PORT=3001 \
-    DATABASE_PATH=/data/who-said-it.db \
+    DATABASE_PATH=/data/quotable.db \
     WEB_DIST_PATH=/app/web \
     MIGRATIONS_PATH=/app/drizzle
 WORKDIR /app

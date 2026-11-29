@@ -1,5 +1,5 @@
 import { onlineManager } from '@tanstack/react-query'
-import { createTestServer } from '@wsi/server/testing'
+import { createTestServer } from '@quotable/server/testing'
 import { act } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from './harness'
@@ -33,7 +33,7 @@ describe('drafts', () => {
     const app = renderApp({ server, path: '/quotes/new' })
     await fillNewQuote(app)
 
-    await app.user.click(app.getByRole('link', { name: 'Who Said It' }))
+    await app.user.click(app.getByRole('link', { name: 'Quotable' }))
     await app.user.click(await app.findByRole('link', { name: /add quote/i }))
 
     expect(await app.findByText(/draft restored/i)).toBeInTheDocument()
@@ -71,7 +71,7 @@ describe('drafts', () => {
     await app.user.click(app.getByRole('button', { name: /save quote/i }))
     await app.findByRole('alert')
 
-    await app.user.click(app.getByRole('link', { name: 'Who Said It' }))
+    await app.user.click(app.getByRole('link', { name: 'Quotable' }))
     await app.user.click(await app.findByRole('link', { name: /add quote/i }))
 
     expect(await app.findByLabelText(/what did they say/i)).toHaveValue(
@@ -83,7 +83,7 @@ describe('drafts', () => {
     const { server } = await seed()
     const app = renderApp({ server, path: '/quotes/new' })
     await fillNewQuote(app)
-    await app.user.click(app.getByRole('link', { name: 'Who Said It' }))
+    await app.user.click(app.getByRole('link', { name: 'Quotable' }))
     await app.user.click(await app.findByRole('link', { name: /add quote/i }))
 
     await app.user.click(await app.findByRole('button', { name: /discard/i }))

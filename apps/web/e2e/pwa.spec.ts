@@ -21,7 +21,7 @@ test('has an installable manifest', async ({ page, request }) => {
   ).json()
 
   expect(manifest).toMatchObject({
-    name: 'Who Said It',
+    name: 'Quotable',
     display: 'standalone',
     start_url: '/',
     theme_color: expect.stringMatching(/^#/),
@@ -48,7 +48,7 @@ test('loads the app shell offline after the first visit', async ({
   await context.setOffline(true)
   await page.goto('/people')
 
-  await expect(page.getByRole('link', { name: 'Who Said It' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Quotable' })).toBeVisible()
 })
 
 test('shows the session-expired banner when the API returns a login page', async ({

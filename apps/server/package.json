@@ -1,5 +1,5 @@
 {
-  "name": "@wsi/server",
+  "name": "@quotable/server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "@wsi/shared": "workspace:*",
+    "@quotable/shared": "workspace:*",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
@@ -24,9 +24,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@quotable/config": "workspace:*",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^24.0.0",
-    "@wsi/config": "workspace:*",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15"

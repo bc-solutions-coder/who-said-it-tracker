@@ -25,7 +25,7 @@ against forged headers.
 1. On the homelab host, clone the repo (or copy the `Dockerfile`,
    `docker-compose.yml`, `.dockerignore` and the source).
 2. `cp .env.example .env`, then set:
-   - `WSI_DOMAIN`: the hostname Pangolin will serve, e.g. `quotes.example.com`.
+   - `QUOTABLE_DOMAIN`: the hostname Pangolin will serve, e.g. `quotes.example.com`.
    - `ADMIN_REMOTE_USERS`: comma-separated `Remote-User` values for admins.
      If you don't know your value yet, see "Verify identity headers" below.
    - `NEWT_NETWORK`: if your Newt network isn't called `newt`.
@@ -43,7 +43,7 @@ The Pangolin labels create the resource with SSO enabled, pointing at port
 Pangolin's docs differ between versions on which headers it forwards. The app
 needs only `Remote-User`; email and name are nice to have.
 
-1. Sign in through Pangolin and open `https://<WSI_DOMAIN>/api/me`.
+1. Sign in through Pangolin and open `https://<QUOTABLE_DOMAIN>/api/me`.
 2. You should see JSON like
    `{"id":"…","displayName":"Your Name","email":"you@…","isAdmin":false}`.
    - A response means `Remote-User` arrived. A `401` means it didn't: check
@@ -53,7 +53,7 @@ needs only `Remote-User`; email and name are nice to have.
    - `email` is `null` if `Remote-Email` isn't forwarded.
 3. To find your `Remote-User` value for `ADMIN_REMOTE_USERS`, look in your
    Pangolin user details, or temporarily run
-   `docker compose exec who-said-it node -e "const db=new (require('better-sqlite3'))('/data/who-said-it.db');console.log(db.prepare('select remote_user, display_name from users').all())"`.
+   `docker compose exec quotable node -e "const db=new (require('better-sqlite3'))('/data/quotable.db');console.log(db.prepare('select remote_user, display_name from users').all())"`.
    Set `ADMIN_REMOTE_USERS`, then run `docker compose up -d` again.
    `/api/me` should now show `"isAdmin":true`.
 
@@ -72,11 +72,11 @@ needs only `Remote-User`; email and name are nice to have.
 
 ## Operations
 
-- **Data:** SQLite at `/data/who-said-it.db` on the `who-said-it-data`
+- **Data:** SQLite at `/data/quotable.db` on the `quotable-data`
   volume, in WAL mode. Keep a single replica; SQLite has one writer.
 - **Migrations** run automatically when the container starts.
 - **Backups:** take a consistent copy with SQLite's online backup, for example
-  `docker compose exec who-said-it node -e "new (require('better-sqlite3'))('/data/who-said-it.db').backup('/data/backup.db').then(()=>console.log('ok'))"`,
+  `docker compose exec quotable node -e "new (require('better-sqlite3'))('/data/quotable.db').backup('/data/backup.db').then(()=>console.log('ok'))"`,
   then copy `backup.db` off the volume. Don't copy the live `.db` file on its
   own while the app runs, because the `-wal` file holds recent writes.
 - **Logs** go to stdout as JSON, one line per request:

@@ -8,7 +8,7 @@ import {
   updateQuoteInput,
   type Quote,
   type QuotePage,
-} from '@wsi/shared'
+} from '@quotable/shared'
 import type { Db } from './db/client'
 import { people, quoteTags, quotes, tags, users } from './db/schema'
 import { ApiError, forbidden, notFound } from './http'

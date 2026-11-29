@@ -1,4 +1,4 @@
-import { createTestServer } from '@wsi/server/testing'
+import { createTestServer } from '@quotable/server/testing'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from './harness'
 

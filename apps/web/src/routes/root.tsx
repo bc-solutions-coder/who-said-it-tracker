@@ -43,23 +43,23 @@ export function RootLayout() {
               </span>
             )}
           </div>
-          <div className="flex items-end justify-between gap-4 py-2">
+          <div className="flex items-center justify-between gap-4 pt-2 pb-1">
             <Link
               to="/"
-              className="group flex min-w-0 items-end gap-2 font-serif text-[2.3rem] leading-[0.9] min-[360px]:text-[2.6rem] tracking-tight italic sm:text-5xl"
+              className="group flex min-w-0 items-center gap-2 font-serif text-[2.3rem] leading-[0.9] min-[360px]:text-[2.6rem] tracking-tight italic sm:text-5xl"
             >
               <img
-                src="/logo-mark.png"
+                src="/logo-mark.svg"
                 alt=""
                 width={56}
                 height={56}
-                className="-mb-1 size-12 shrink-0 -rotate-6 drop-shadow-[2px_3px_0_rgb(40_25_10/0.25)] transition-transform duration-300 ease-[cubic-bezier(.2,.9,.3,1.6)] group-hover:rotate-6 sm:size-14"
+                className="size-11 shrink-0 -rotate-6 drop-shadow-[2px_3px_0_rgb(40_25_10/0.25)] transition-transform duration-300 ease-[cubic-bezier(.2,.9,.3,1.6)] group-hover:rotate-6 sm:size-13"
               />
-              <span className="truncate">Who Said It</span>
+              <span className="pb-[0.18em]">Quotable</span>
             </Link>
             <Link
               to="/quotes/new"
-              className="group relative mb-1 inline-flex shrink-0 -rotate-2 items-center gap-1.5 rounded-sm border-2 border-stone-900 bg-amber-500 px-3 py-1.5 font-mono text-sm font-medium tracking-wide text-stone-50 uppercase shadow-[3px_3px_0_var(--color-stone-900)] transition-transform hover:rotate-0 hover:shadow-[1px_1px_0_var(--color-stone-900)] active:translate-x-0.5 active:translate-y-0.5 dark:border-stone-100 dark:shadow-[3px_3px_0_var(--color-stone-100)]"
+              className="group relative inline-flex shrink-0 -rotate-2 items-center gap-1.5 rounded-sm border-2 border-stone-900 bg-amber-500 px-3 py-1.5 font-mono text-sm font-medium tracking-wide text-stone-50 uppercase shadow-[3px_3px_0_var(--color-stone-900)] transition-transform hover:rotate-0 hover:shadow-[1px_1px_0_var(--color-stone-900)] active:translate-x-0.5 active:translate-y-0.5 dark:border-stone-100 dark:shadow-[3px_3px_0_var(--color-stone-100)]"
             >
               <span aria-hidden className="text-base leading-none">
                 ✎

@@ -9,7 +9,7 @@ import {
   type Quote,
   type QuotePage,
   type ReactionSummary,
-} from '@wsi/shared'
+} from '@quotable/shared'
 import { z } from 'zod'
 import { api } from './api'
 

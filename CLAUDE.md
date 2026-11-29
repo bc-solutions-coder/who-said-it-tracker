@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Who Said It — a private PWA for tracking friend-group quotes with context. Spec: issue #1 / `docs/spec.md`.
+Quotable (originally specced as "Who Said It") — a private PWA for tracking friend-group quotes with context. Spec: issue #1 / `docs/spec.md`.
 
 ## Agent skills
 

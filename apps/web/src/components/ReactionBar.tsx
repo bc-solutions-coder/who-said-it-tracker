@@ -1,5 +1,5 @@
 import { useOnline } from '../lib/online'
-import { REACTION_EMOJI, type Quote } from '@wsi/shared'
+import { REACTION_EMOJI, type Quote } from '@quotable/shared'
 import { useReaction } from '../lib/reactions'
 
 export function ReactionBar({ quote }: { quote: Quote }) {

@@ -17,7 +17,7 @@ import {
   type CreatePersonInput,
   type CreateQuoteInput,
   type UpdateQuoteInput,
-} from '@wsi/shared'
+} from '@quotable/shared'
 import { z } from 'zod'
 import { api } from './api'
 

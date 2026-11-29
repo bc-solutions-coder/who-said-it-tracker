@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { Quote } from '@wsi/shared'
+import type { Quote } from '@quotable/shared'
 import { formatAgo } from '../lib/format'
 import { ReactionBar } from './ReactionBar'
 import { TagLinks } from './TagList'

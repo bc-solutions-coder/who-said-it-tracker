@@ -14,7 +14,7 @@ export function idbPersistOptions(): Omit<
 > {
   return {
     persister: createAsyncStoragePersister({
-      key: 'wsi-query-cache',
+      key: 'quotable-query-cache',
       storage: {
         getItem: (key) => get<string>(key).then((v) => v ?? null),
         setItem: (key, value) => set(key, value),

@@ -21,11 +21,12 @@ export default defineConfig({
       includeAssets: [
         'favicon.ico',
         'apple-touch-icon-180x180.png',
-        'logo-mark.png',
+        'icon.svg',
+        'logo-mark.svg',
       ],
       manifest: {
-        name: 'Who Said It',
-        short_name: 'Who Said It',
+        name: 'Quotable',
+        short_name: 'Quotable',
         description: 'Our quotes, with context.',
         lang: 'en',
         start_url: '/',
@@ -47,8 +48,6 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff2}'],
-        // The full-size logo only feeds the icon generator.
-        globIgnores: ['logo.png'],
         navigateFallback: '/index.html',
         // API calls, health checks and the sign-in bounce must reach the network.
         navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/signin/],

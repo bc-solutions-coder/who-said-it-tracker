@@ -42,7 +42,7 @@ export function loadConfig(env: Env): ServerConfig {
       .map((s) => s.trim())
       .filter(Boolean),
     port: Number(env.PORT ?? 3001),
-    databasePath: env.DATABASE_PATH ?? './data/who-said-it.db',
+    databasePath: env.DATABASE_PATH ?? './data/quotable.db',
     webDistPath: env.WEB_DIST_PATH ?? '../web/dist',
   }
 }

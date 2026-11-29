@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { asc } from 'drizzle-orm'
-import type { Me, UserRef } from '@wsi/shared'
+import type { Me, UserRef } from '@quotable/shared'
 import type { Config } from './config'
 import type { Db } from './db/client'
 import { users } from './db/schema'

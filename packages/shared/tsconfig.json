@@ -1,4 +1,4 @@
 {
-  "extends": "@wsi/config/tsconfig.base.json",
+  "extends": "@quotable/config/tsconfig.base.json",
   "include": ["src", "test"]
 }

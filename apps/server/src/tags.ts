@@ -1,6 +1,6 @@
 import { and, asc, count, eq, inArray, isNull, like } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { normalizeTag, tagListQuery, type Tag } from '@wsi/shared'
+import { normalizeTag, tagListQuery, type Tag } from '@quotable/shared'
 import type { Db } from './db/client'
 import { quoteTags, quotes, tags } from './db/schema'
 import { newId } from './ids'

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import type { Person } from '@wsi/shared'
+import type { Person } from '@quotable/shared'
 import { useState, type FormEvent } from 'react'
 import { Button, inputClass, Spinner } from '../components/ui'
 import { ApiRequestError } from '../lib/api'

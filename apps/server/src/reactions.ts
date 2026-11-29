@@ -2,7 +2,7 @@ import {
   isReactionEmoji,
   REACTION_EMOJI,
   type ReactionSummary,
-} from '@wsi/shared'
+} from '@quotable/shared'
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { Db } from './db/client'

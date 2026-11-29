@@ -7,7 +7,7 @@ import {
   identityHeaders,
   type TestIdentity,
   type TestServer,
-} from '@wsi/server/testing'
+} from '@quotable/server/testing'
 import { vi } from 'vitest'
 import { App, createAppQueryClient, createAppRouter } from '../src/app'
 

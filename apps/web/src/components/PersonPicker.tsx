@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { personNameKey, type PersonRef } from '@wsi/shared'
+import { personNameKey, type PersonRef } from '@quotable/shared'
 import { useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { ApiRequestError } from '../lib/api'
 import { messageFor } from '../lib/errors'
