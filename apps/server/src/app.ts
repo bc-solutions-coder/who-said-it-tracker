@@ -49,9 +49,22 @@ export function createApp({ db, config }: AppDeps) {
   const app = new Hono()
   app.onError(handleError)
   app.get('/health', (c) => c.json({ ok: true }))
+  // The installed app's "sign in again" target. Pangolin handles the actual
+  // sign-in before the request reaches us; we just bounce back. The service
+  // worker never serves this path, so the request always hits the network.
+  app.get('/signin', (c) => {
+    c.header('Cache-Control', 'no-store')
+    return c.redirect(safeLocalPath(c.req.query('next')), 302)
+  })
   app.route('/api', api)
   app.all('/api/*', (c) => c.json(errorBody('not_found'), 404))
   return app
+}
+
+/** `next` if it is a same-origin path, otherwise the home page. */
+function safeLocalPath(next: string | undefined) {
+  if (!next || !next.startsWith('/') || /^\/[/\\]/.test(next)) return '/'
+  return next
 }
 
 export type App = ReturnType<typeof createApp>

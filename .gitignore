@@ -12,3 +12,5 @@ data/
 test-results
 playwright-report
 dev-dist
+.e2e/
+test-results/
