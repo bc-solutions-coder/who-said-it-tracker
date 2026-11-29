@@ -1,0 +1,41 @@
+{
+  "name": "who-said-it",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,magenta \"pnpm --filter @wsi/server dev\" \"pnpm --filter @wsi/web dev\"",
+    "build": "pnpm --filter @wsi/web build && pnpm --filter @wsi/server build",
+    "start": "pnpm --filter @wsi/server start",
+    "test": "vitest run",
+    "test:e2e": "pnpm --filter @wsi/web test:e2e",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "db:generate": "pnpm --filter @wsi/server db:generate",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "oxfmt": "0.67.0",
+    "oxlint": "1.82.0",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "oxfmt --no-error-on-unmatched-pattern",
+      "oxlint --fix"
+    ],
+    "*.{json,css,md,yml,yaml}": [
+      "oxfmt --no-error-on-unmatched-pattern"
+    ]
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.18.0"
+}
