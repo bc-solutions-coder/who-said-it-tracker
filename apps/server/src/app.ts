@@ -4,6 +4,8 @@ import type { Config } from './config'
 import type { Db } from './db/client'
 import { errorBody, handleError } from './http'
 import { identity, type AppEnv } from './identity'
+import { peopleRoutes } from './people'
+import { quoteRoutes } from './quotes'
 
 export interface AppDeps {
   db: Db
@@ -23,6 +25,9 @@ export function createApp({ db, config }: AppDeps) {
       isAdmin,
     })
   })
+
+  api.route('/people', peopleRoutes(db))
+  api.route('/quotes', quoteRoutes(db))
 
   const app = new Hono()
   app.onError(handleError)

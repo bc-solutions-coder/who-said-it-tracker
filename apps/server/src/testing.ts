@@ -1,3 +1,4 @@
+import type { CreateQuoteInput, Person, Quote } from '@wsi/shared'
 import { createApp } from './app'
 import type { Config } from './config'
 import { openDb } from './db/client'
@@ -50,7 +51,37 @@ export function createTestServer(config: Partial<Config> = {}) {
     return app.request(path, { ...rest, headers: merged, body })
   }
 
-  return { app, db, request }
+  async function expectJson<T>(res: Response, status: number): Promise<T> {
+    if (res.status !== status) {
+      throw new Error(
+        `Expected ${status}, got ${res.status}: ${await res.text()}`,
+      )
+    }
+    return res.json() as Promise<T>
+  }
+
+  /** Seed helpers that go through the public API. */
+  async function createPerson(
+    name: string,
+    as?: TestIdentity,
+  ): Promise<Person> {
+    return expectJson(
+      await request('/api/people', { method: 'POST', json: { name }, as }),
+      201,
+    )
+  }
+
+  async function createQuote(
+    input: CreateQuoteInput,
+    as?: TestIdentity,
+  ): Promise<Quote> {
+    return expectJson(
+      await request('/api/quotes', { method: 'POST', json: input, as }),
+      201,
+    )
+  }
+
+  return { app, db, request, createPerson, createQuote }
 }
 
 export type TestServer = ReturnType<typeof createTestServer>

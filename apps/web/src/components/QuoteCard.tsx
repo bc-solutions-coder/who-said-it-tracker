@@ -1,0 +1,26 @@
+import { Link } from '@tanstack/react-router'
+import type { Quote } from '@wsi/shared'
+import { formatAgo } from '../lib/format'
+
+export function QuoteCard({ quote }: { quote: Quote }) {
+  return (
+    <article className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
+      <Link
+        to="/quotes/$quoteId"
+        params={{ quoteId: quote.id }}
+        className="block text-lg leading-snug font-medium whitespace-pre-line"
+      >
+        <span aria-hidden>“</span>
+        {quote.text}
+        <span aria-hidden>”</span>
+      </Link>
+      <div className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-stone-500">
+        <span className="font-semibold text-stone-700 dark:text-stone-300">
+          {quote.person.name}
+        </span>
+        <span aria-hidden>·</span>
+        <time dateTime={quote.createdAt}>{formatAgo(quote.createdAt)}</time>
+      </div>
+    </article>
+  )
+}

@@ -6,6 +6,8 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router'
 import { FeedPage } from './routes/feed'
+import { NewQuotePage } from './routes/new-quote'
+import { QuoteDetailPage } from './routes/quote-detail'
 import { RootLayout } from './routes/root'
 
 export interface RouterContext {
@@ -22,7 +24,19 @@ const feedRoute = createRoute({
   component: FeedPage,
 })
 
-const routeTree = rootRoute.addChildren([feedRoute])
+const newQuoteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/quotes/new',
+  component: NewQuotePage,
+})
+
+const quoteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/quotes/$quoteId',
+  component: QuoteDetailPage,
+})
+
+const routeTree = rootRoute.addChildren([feedRoute, newQuoteRoute, quoteRoute])
 
 export function createAppRouter(opts: {
   queryClient: QueryClient

@@ -12,14 +12,22 @@ export function RootLayout() {
           <Link to="/" className="text-lg font-bold tracking-tight">
             Who Said It
           </Link>
-          {me.data && (
-            <span
-              className="truncate text-sm text-stone-500"
-              aria-label="Signed in as"
+          <div className="flex min-w-0 items-center gap-3">
+            {me.data && (
+              <span
+                className="truncate text-sm text-stone-500"
+                aria-label="Signed in as"
+              >
+                {me.data.displayName}
+              </span>
+            )}
+            <Link
+              to="/quotes/new"
+              className="rounded-xl bg-amber-500 px-3 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-400"
             >
-              {me.data.displayName}
-            </span>
-          )}
+              Add quote
+            </Link>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-2xl px-4 py-4 pb-24">
