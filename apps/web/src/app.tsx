@@ -1,4 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  PersistQueryClientProvider,
+  type PersistQueryClientOptions,
+} from '@tanstack/react-query-persist-client'
 import { RouterProvider } from '@tanstack/react-router'
 import { SessionExpiredError } from './lib/api'
 import type { AppRouter } from './router'
@@ -6,11 +10,15 @@ import type { AppRouter } from './router'
 export { createAppRouter } from './router'
 
 export function createAppQueryClient(
-  overrides: { retry?: boolean | number } = {},
+  overrides: { retry?: boolean | number; gcTime?: number } = {},
 ) {
   return new QueryClient({
     defaultOptions: {
       queries: {
+        // Let requests reach the service worker even when offline, so its
+        // cached API responses can answer.
+        networkMode: 'offlineFirst',
+        ...(overrides.gcTime !== undefined && { gcTime: overrides.gcTime }),
         refetchOnWindowFocus: true,
         retry: (count, error) =>
           !(error instanceof SessionExpiredError) &&
@@ -24,7 +32,21 @@ export function createAppQueryClient(
   })
 }
 
-export function App(props: { router: AppRouter; queryClient: QueryClient }) {
+export function App(props: {
+  router: AppRouter
+  queryClient: QueryClient
+  persist?: Omit<PersistQueryClientOptions, 'queryClient'>
+}) {
+  if (props.persist) {
+    return (
+      <PersistQueryClientProvider
+        client={props.queryClient}
+        persistOptions={props.persist}
+      >
+        <RouterProvider router={props.router} />
+      </PersistQueryClientProvider>
+    )
+  }
   return (
     <QueryClientProvider client={props.queryClient}>
       <RouterProvider router={props.router} />

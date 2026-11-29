@@ -5,6 +5,9 @@ import { defineConfig } from 'vitest/config'
 
 const THEME = '#1c1917'
 
+// Busts the persisted offline query cache whenever a new build ships.
+process.env.VITE_BUILD_ID ??= new Date().toISOString()
+
 export default defineConfig({
   plugins: [
     react(),
@@ -48,6 +51,26 @@ export default defineConfig({
         // API calls, health checks and the sign-in bounce must reach the network.
         navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/signin/],
         cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            // Reads: fresh when online, last good response when offline.
+            urlPattern: ({ url, request, sameOrigin }) =>
+              sameOrigin &&
+              request.method === 'GET' &&
+              url.pathname.startsWith('/api/'),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'api-reads',
+              networkTimeoutSeconds: 5,
+              expiration: { maxEntries: 300, maxAgeSeconds: 7 * 24 * 60 * 60 },
+              // Never cache Pangolin login pages or redirects in place of data.
+              cacheableResponse: {
+                statuses: [200],
+                headers: { 'content-type': 'application/json' },
+              },
+            },
+          },
+        ],
       },
       devOptions: { enabled: false },
     }),

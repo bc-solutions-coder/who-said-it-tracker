@@ -1,5 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
-import { QuoteForm, type QuoteFormValues } from '../components/QuoteForm'
+import { DraftQuoteForm } from '../components/DraftQuoteForm'
+import { emptyQuoteForm, type QuoteFormValues } from '../components/QuoteForm'
+import { clearDraft, quoteDraftKey } from '../lib/drafts'
 import { fieldErrorsFrom, messageFor } from '../lib/errors'
 import { useCreateQuote } from '../lib/queries'
 
@@ -21,7 +23,9 @@ export function NewQuotePage() {
   return (
     <div>
       <h1 className="mb-4 text-2xl font-bold">Add a quote</h1>
-      <QuoteForm
+      <DraftQuoteForm
+        draftKey={quoteDraftKey.create}
+        initial={emptyQuoteForm}
         submitting={create.isPending}
         errors={errors}
         formError={
@@ -31,7 +35,10 @@ export function NewQuotePage() {
         }
         onSubmit={(values) =>
           create.mutate(toQuoteInput(values), {
-            onSuccess: () => void navigate({ to: '/' }),
+            onSuccess: () => {
+              clearDraft(quoteDraftKey.create)
+              void navigate({ to: '/' })
+            },
           })
         }
       />

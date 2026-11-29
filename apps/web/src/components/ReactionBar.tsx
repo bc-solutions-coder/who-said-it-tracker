@@ -1,9 +1,11 @@
+import { useOnline } from '../lib/online'
 import { REACTION_EMOJI, type Quote } from '@wsi/shared'
 import { useReaction } from '../lib/reactions'
 
 export function ReactionBar({ quote }: { quote: Quote }) {
   const reaction = useReaction(quote.id)
-  const disabled = Boolean(quote.deletedAt)
+  const online = useOnline()
+  const disabled = Boolean(quote.deletedAt) || !online
 
   return (
     <div>

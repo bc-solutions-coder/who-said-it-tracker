@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { QuoteForm } from '../components/QuoteForm'
+import { DraftQuoteForm } from '../components/DraftQuoteForm'
+import { clearDraft, quoteDraftKey } from '../lib/drafts'
 import { Spinner } from '../components/ui'
 import { fieldErrorsFrom, messageFor } from '../lib/errors'
 import { quoteQuery, useUpdateQuote } from '../lib/queries'
@@ -25,7 +26,9 @@ export function EditQuotePage() {
   return (
     <div>
       <h1 className="mb-4 text-2xl font-bold">Edit quote</h1>
-      <QuoteForm
+      <DraftQuoteForm
+        key={quoteId}
+        draftKey={quoteDraftKey.edit(quoteId)}
         initial={{
           person: q.person,
           text: q.text,
@@ -43,11 +46,10 @@ export function EditQuotePage() {
         }
         onSubmit={(values) =>
           update.mutate(toQuoteInput(values), {
-            onSuccess: () =>
-              void navigate({
-                to: '/quotes/$quoteId',
-                params: { quoteId },
-              }),
+            onSuccess: () => {
+              clearDraft(quoteDraftKey.edit(quoteId))
+              void navigate({ to: '/quotes/$quoteId', params: { quoteId } })
+            },
           })
         }
       />
