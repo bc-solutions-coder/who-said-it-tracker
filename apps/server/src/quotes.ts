@@ -14,6 +14,7 @@ import { people, quoteTags, quotes, tags, users } from './db/schema'
 import { ApiError, forbidden, notFound } from './http'
 import { newId, now } from './ids'
 import type { AppEnv, Viewer } from './identity'
+import { matchesSearch } from './search'
 import { setQuoteTags, tagsForQuotes } from './tags'
 import { parseBody, parseQuery } from './validate'
 
@@ -133,7 +134,7 @@ export function quoteRoutes(db: Db) {
   const r = new Hono<AppEnv>()
 
   r.get('/', (c) => {
-    const { cursor, limit, tag } = parseQuery(c, quoteListQuery)
+    const { cursor, limit, tag, q, personId } = parseQuery(c, quoteListQuery)
     const tagName = tag === undefined ? undefined : (normalizeTag(tag) ?? '')
     const rows = selectQuotes(db)
       .where(
@@ -141,6 +142,8 @@ export function quoteRoutes(db: Db) {
           isNull(quotes.deletedAt),
           cursor ? lt(quotes.id, cursor) : undefined,
           tagName === undefined ? undefined : hasTag(db, tagName),
+          personId ? eq(quotes.personId, personId) : undefined,
+          q ? matchesSearch(q) : undefined,
         ),
       )
       // ids are time-sortable, so id order is creation order

@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router'
 import { DeletedQuotesPage } from './routes/admin-deleted'
 import { EditQuotePage } from './routes/edit-quote'
+import { z } from 'zod'
 import { FeedPage } from './routes/feed'
 import { NewQuotePage } from './routes/new-quote'
 import { QuoteDetailPage } from './routes/quote-detail'
@@ -21,9 +22,19 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
 })
 
+const optionalText = z.string().trim().min(1).optional().catch(undefined)
+
+export const feedSearchSchema = z.object({
+  q: optionalText,
+  personId: optionalText,
+  tag: optionalText,
+})
+export type FeedSearch = z.infer<typeof feedSearchSchema>
+
 const feedRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
+  validateSearch: feedSearchSchema,
   component: FeedPage,
 })
 

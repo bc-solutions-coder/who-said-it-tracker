@@ -138,5 +138,7 @@ export const QUOTE_PAGE_MAX = 50
 export const quoteListQuery = z.object({
   cursor: z.string().optional(),
   tag: z.string().optional(),
+  q: z.string().max(200).optional(),
+  personId: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(QUOTE_PAGE_MAX).default(20),
 })
