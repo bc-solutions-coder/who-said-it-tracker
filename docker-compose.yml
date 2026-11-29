@@ -7,6 +7,7 @@
 #   ADMIN_REMOTE_USERS  comma-separated Pangolin Remote-User values (any case) with admin rights
 #   NEWT_NETWORK        Docker network the Newt container is on (default: newt)
 #   QUOTABLE_TAG        image tag to run (default: latest; or pin e.g. sha-1a2b3c4)
+#   QUOTABLE_SSO_ROLE   Pangolin role allowed through SSO (default: Member)
 # No ports are published: the only way in is through the Newt tunnel, which
 # is what makes Pangolin's identity headers trustworthy.
 services:
@@ -40,6 +41,11 @@ services:
       - pangolin.proxy-resources.quotable.full-domain=${QUOTABLE_DOMAIN:?set QUOTABLE_DOMAIN}
       - pangolin.proxy-resources.quotable.protocol=http
       - pangolin.proxy-resources.quotable.auth.sso-enabled=true
+      # Who may sign in. Newt re-applies these labels on every redeploy, so
+      # access granted only in the Pangolin dashboard can be reset; declare
+      # it here instead. Pangolin admins always have access ("Admin" isn't
+      # allowed in this list).
+      - pangolin.proxy-resources.quotable.auth.sso-roles[0]=${QUOTABLE_SSO_ROLE:-Member}
       - pangolin.proxy-resources.quotable.targets[0].method=http
       - pangolin.proxy-resources.quotable.targets[0].port=3001
       # Optional — only if iOS "Add to Home Screen" fails to pick up the

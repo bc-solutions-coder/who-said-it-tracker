@@ -49,12 +49,18 @@ request still goes through Pangolin SSO. The repository itself stays private.
      (usually their Pangolin email; letter case doesn't matter).
      If you don't know yours yet, leave it blank and see "Verify identity
      headers" below.
+   - `QUOTABLE_SSO_ROLE`: the Pangolin role whose members may sign in
+     (default `Member`). Put your friends in this role in Pangolin. Pangolin
+     admins always get in.
    - `NEWT_NETWORK`: only if your Newt network isn't called `newt`.
    - `QUOTABLE_TAG`: optional, e.g. `sha-1a2b3c4` to pin a version.
 4. **Deploy.** It should reach `healthy` within seconds.
 
 Only the variables above reach the container. The Pangolin labels create the
-resource with SSO enabled, pointing at port 3001 on the container. Newt reads
+resource with SSO enabled, pointing at port 3001 on the container, and allow
+the `QUOTABLE_SSO_ROLE` role. Newt re-applies the labels on every redeploy,
+so grant access through that role rather than by adding users to the
+resource in the dashboard, which a redeploy can undo. Newt reads
 those labels through the Docker socket, so it must run on the same host with
 socket access enabled.
 
