@@ -1,20 +1,30 @@
-# Homelab deployment behind Pangolin. See docs/deployment.md.
+# Homelab deployment behind Pangolin (works as a Dockhand stack or with plain
+# `docker compose`). See docs/deployment.md.
+#
+# Settings come from variables: set them in the Dockhand stack's environment,
+# or in a .env file next to this file when using docker compose directly.
+#   QUOTABLE_DOMAIN     (required) hostname Pangolin serves, e.g. quotes.example.com
+#   ADMIN_REMOTE_USERS  comma-separated Pangolin Remote-User values with admin rights
+#   NEWT_NETWORK        Docker network the Newt container is on (default: newt)
+#   QUOTABLE_TAG        image tag to run (default: latest; or pin e.g. sha-1a2b3c4)
 # No ports are published: the only way in is through the Newt tunnel, which
 # is what makes Pangolin's identity headers trustworthy.
 services:
   quotable:
-    image: quotable:latest
-    build: .
+    # Built and published by CI (.github/workflows/ci.yml) on every push to main.
+    image: ghcr.io/bc-solutions-coder/quotable:${QUOTABLE_TAG:-latest}
+    # Always check for a newer image when the stack is (re)deployed.
+    pull_policy: always
     container_name: quotable
     restart: unless-stopped
-    env_file: .env
-    # Pinned here so a stray value in .env can't move the database off the volume.
+    # Only these variables reach the container, so dev-only settings (like
+    # DEV_FAKE_USER) can never leak in. The rest are pinned so the database
+    # always lives on the volume.
     environment:
       NODE_ENV: production
       PORT: '3001'
       DATABASE_PATH: /data/quotable.db
-      # Blank out the dev-only fake user in case .env was copied from a dev setup.
-      DEV_FAKE_USER: ''
+      ADMIN_REMOTE_USERS: ${ADMIN_REMOTE_USERS:-}
     volumes:
       - quotable-data:/data
     networks:
@@ -24,7 +34,7 @@ services:
       replicas: 1
     labels:
       - pangolin.proxy-resources.quotable.name=Quotable
-      - pangolin.proxy-resources.quotable.full-domain=${QUOTABLE_DOMAIN:?set QUOTABLE_DOMAIN in .env}
+      - pangolin.proxy-resources.quotable.full-domain=${QUOTABLE_DOMAIN:?set QUOTABLE_DOMAIN}
       - pangolin.proxy-resources.quotable.protocol=http
       - pangolin.proxy-resources.quotable.auth.sso-enabled=true
       - pangolin.proxy-resources.quotable.targets[0].method=http

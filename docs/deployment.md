@@ -20,23 +20,52 @@ send `Remote-User: <admin>` and act as that user.
 Requests with no `Remote-User` get `401`. That is a fallback, not a defence
 against forged headers.
 
-## First deploy
+## How the image gets built
 
-1. On the homelab host, clone the repo (or copy the `Dockerfile`,
-   `docker-compose.yml`, `.dockerignore` and the source).
-2. `cp .env.example .env`, then set:
-   - `QUOTABLE_DOMAIN`: the hostname Pangolin will serve, e.g. `quotes.example.com`.
+Every push to `main` runs CI. Once formatting, lint, types, unit tests,
+Playwright and the container smoke test pass, the `publish` job pushes the
+image to GitHub's container registry for both `linux/amd64` and
+`linux/arm64`:
+
+- `ghcr.io/bc-solutions-coder/quotable:latest`
+- `ghcr.io/bc-solutions-coder/quotable:sha-<commit>` (to pin or roll back)
+
+The repository is private, so the image is private too. The homelab needs a
+token to pull it (step 1 below).
+
+## First deploy (Dockhand)
+
+1. **Registry access.** On GitHub, create a classic personal access token
+   with only the `read:packages` scope. In Dockhand, add a registry:
+   `ghcr.io`, your GitHub username and that token.
+2. **Create the stack.** Either point a git-backed stack at this repo (compose
+   path `docker-compose.yml`, branch `main`), or paste
+   `docker-compose.yml` into a new stack.
+3. **Set the stack's environment variables:**
+   - `QUOTABLE_DOMAIN`: the hostname Pangolin will serve, e.g.
+     `quotes.example.com`. Required; the stack won't start without it.
    - `ADMIN_REMOTE_USERS`: comma-separated `Remote-User` values for admins.
-     If you don't know your value yet, see "Verify identity headers" below.
-   - `NEWT_NETWORK`: if your Newt network isn't called `newt`.
-   - **Comment out the `DEV_FAKE_*` lines.** The server refuses to start in
-     production while `DEV_FAKE_USER` is set.
-3. `docker compose up -d --build`
-4. Watch it come up: `docker compose ps` (it should reach `healthy`) and
-   `docker compose logs -f`.
+     If you don't know yours yet, leave it blank and see "Verify identity
+     headers" below.
+   - `NEWT_NETWORK`: only if your Newt network isn't called `newt`.
+   - `QUOTABLE_TAG`: optional, e.g. `sha-1a2b3c4` to pin a version. Defaults
+     to `latest`.
+4. **Deploy.** It should reach `healthy` within a few seconds. The logs show
+   one JSON line per request.
+
+Dockhand needs nothing else: there is no `.env` file to copy, and only the
+variables above reach the container.
 
 The Pangolin labels create the resource with SSO enabled, pointing at port
-3001 on the container.
+3001 on the container. Newt reads those labels through the
+Docker socket, so it must run on the same host with socket access enabled.
+
+### Without Dockhand
+
+The same file works with plain compose. On the host, put
+`docker-compose.yml` in a folder, create a `.env` next to it with the
+variables above, run `docker login ghcr.io` once with the token, then
+`docker compose up -d`.
 
 ## Verify identity headers (do this once)
 
@@ -53,8 +82,9 @@ needs only `Remote-User`; email and name are nice to have.
    - `email` is `null` if `Remote-Email` isn't forwarded.
 3. To find your `Remote-User` value for `ADMIN_REMOTE_USERS`, look in your
    Pangolin user details, or temporarily run
-   `docker compose exec quotable node -e "const db=new (require('better-sqlite3'))('/data/quotable.db');console.log(db.prepare('select remote_user, display_name from users').all())"`.
-   Set `ADMIN_REMOTE_USERS`, then run `docker compose up -d` again.
+   this in the container's console (Dockhand) or via `docker exec -it quotable`:
+   `node -e "const db=new (require('better-sqlite3'))('/data/quotable.db');console.log(db.prepare('select remote_user, display_name from users').all())"`.
+   Set `ADMIN_REMOTE_USERS` and redeploy the stack.
    `/api/me` should now show `"isAdmin":true`.
 
 ## Pangolin resource settings
@@ -76,7 +106,7 @@ needs only `Remote-User`; email and name are nice to have.
   volume, in WAL mode. Keep a single replica; SQLite has one writer.
 - **Migrations** run automatically when the container starts.
 - **Backups:** take a consistent copy with SQLite's online backup, for example
-  `docker compose exec quotable node -e "new (require('better-sqlite3'))('/data/quotable.db').backup('/data/backup.db').then(()=>console.log('ok'))"`,
+  `docker exec quotable node -e "new (require('better-sqlite3'))('/data/quotable.db').backup('/data/backup.db').then(()=>console.log('ok'))"`,
   then copy `backup.db` off the volume. Don't copy the live `.db` file on its
   own while the app runs, because the `-wal` file holds recent writes.
 - **Logs** go to stdout as JSON, one line per request:
@@ -87,6 +117,11 @@ needs only `Remote-User`; email and name are nice to have.
   echoed in the response.
 - **Health:** `GET /health` returns `{"ok":true}`; the Docker healthcheck
   uses it.
-- **Updates:** `git pull && docker compose up -d --build`. Installed apps
-  show "A new version is available — Refresh" within an hour, or on next
-  launch.
+- **Updates:** push to `main` and wait for CI's `publish` job, then redeploy
+  the stack in Dockhand (or `docker compose up -d`). The stack uses
+  `pull_policy: always`, so a redeploy always fetches the newest image.
+  Installed apps show "A new version is available — Refresh" within an hour,
+  or on next launch.
+- **Rollback:** set `QUOTABLE_TAG` to an earlier `sha-…` tag and redeploy.
+  Migrations only move forward, so roll back only to a version from after
+  the last schema change.
