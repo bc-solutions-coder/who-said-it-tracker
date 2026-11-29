@@ -11,6 +11,7 @@ import {
   quoteSchema,
   type CreatePersonInput,
   type CreateQuoteInput,
+  type UpdateQuoteInput,
 } from '@wsi/shared'
 import { z } from 'zod'
 import { api } from './api'
@@ -67,6 +68,54 @@ export function useCreateQuote() {
   return useMutation({
     mutationFn: (input: CreateQuoteInput) =>
       api('/quotes', quoteSchema, { method: 'POST', json: input }),
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['quotes'] }),
+        qc.invalidateQueries({ queryKey: ['people'] }),
+      ])
+    },
+  })
+}
+
+export const deletedQuotesQuery = queryOptions({
+  queryKey: ['quotes', 'deleted'],
+  queryFn: ({ signal }) => api('/quotes/deleted', quotePageSchema, { signal }),
+})
+
+export function useUpdateQuote(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: UpdateQuoteInput) =>
+      api(`/quotes/${id}`, quoteSchema, { method: 'PATCH', json: input }),
+    onSuccess: async (quote) => {
+      qc.setQueryData(quoteQuery(id).queryKey, quote)
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['quotes', 'list'] }),
+        qc.invalidateQueries({ queryKey: ['people'] }),
+      ])
+    },
+  })
+}
+
+export function useDeleteQuote(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api(`/quotes/${id}`, z.undefined(), { method: 'DELETE' }),
+    onSuccess: async () => {
+      qc.removeQueries({ queryKey: quoteQuery(id).queryKey })
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['quotes'] }),
+        qc.invalidateQueries({ queryKey: ['people'] }),
+      ])
+    },
+  })
+}
+
+export function useRestoreQuote() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      api(`/quotes/${id}/restore`, quoteSchema, { method: 'POST' }),
     onSuccess: async () => {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['quotes'] }),

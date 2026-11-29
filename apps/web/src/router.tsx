@@ -5,6 +5,8 @@ import {
   createRouter,
   type RouterHistory,
 } from '@tanstack/react-router'
+import { DeletedQuotesPage } from './routes/admin-deleted'
+import { EditQuotePage } from './routes/edit-quote'
 import { FeedPage } from './routes/feed'
 import { NewQuotePage } from './routes/new-quote'
 import { QuoteDetailPage } from './routes/quote-detail'
@@ -36,7 +38,25 @@ const quoteRoute = createRoute({
   component: QuoteDetailPage,
 })
 
-const routeTree = rootRoute.addChildren([feedRoute, newQuoteRoute, quoteRoute])
+const editQuoteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/quotes/$quoteId/edit',
+  component: EditQuotePage,
+})
+
+const deletedQuotesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/deleted',
+  component: DeletedQuotesPage,
+})
+
+const routeTree = rootRoute.addChildren([
+  feedRoute,
+  newQuoteRoute,
+  quoteRoute,
+  editQuoteRoute,
+  deletedQuotesRoute,
+])
 
 export function createAppRouter(opts: {
   queryClient: QueryClient

@@ -1,0 +1,55 @@
+import { useQuery } from '@tanstack/react-query'
+import { useNavigate, useParams } from '@tanstack/react-router'
+import { QuoteForm } from '../components/QuoteForm'
+import { Spinner } from '../components/ui'
+import { fieldErrorsFrom, messageFor } from '../lib/errors'
+import { quoteQuery, useUpdateQuote } from '../lib/queries'
+import { toQuoteInput } from './new-quote'
+
+export function EditQuotePage() {
+  const { quoteId } = useParams({ from: '/quotes/$quoteId/edit' })
+  const navigate = useNavigate()
+  const quote = useQuery(quoteQuery(quoteId))
+  const update = useUpdateQuote(quoteId)
+  const errors = fieldErrorsFrom(update.error)
+
+  if (quote.isPending) return <Spinner label="Loading quote" />
+  if (quote.isError) {
+    return <p role="alert">{messageFor(quote.error)}</p>
+  }
+  if (!quote.data.canEdit) {
+    return <p role="alert">You can only edit quotes you added.</p>
+  }
+
+  const q = quote.data
+  return (
+    <div>
+      <h1 className="mb-4 text-2xl font-bold">Edit quote</h1>
+      <QuoteForm
+        initial={{
+          person: q.person,
+          text: q.text,
+          context: q.context ?? '',
+          saidAt: q.saidAt ?? '',
+        }}
+        submitLabel="Save changes"
+        submitting={update.isPending}
+        errors={errors}
+        formError={
+          update.isError && Object.keys(errors).length === 0
+            ? messageFor(update.error)
+            : undefined
+        }
+        onSubmit={(values) =>
+          update.mutate(toQuoteInput(values), {
+            onSuccess: () =>
+              void navigate({
+                to: '/quotes/$quoteId',
+                params: { quoteId },
+              }),
+          })
+        }
+      />
+    </div>
+  )
+}

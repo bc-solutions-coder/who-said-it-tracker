@@ -1,14 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
-import { Spinner } from '../components/ui'
+import { QuoteActions } from '../components/QuoteActions'
+import { Button, Spinner } from '../components/ui'
 import { ApiRequestError } from '../lib/api'
 import { messageFor } from '../lib/errors'
 import { formatAgo, formatDay } from '../lib/format'
-import { quoteQuery } from '../lib/queries'
+import { quoteQuery, useRestoreQuote } from '../lib/queries'
 
 export function QuoteDetailPage() {
   const { quoteId } = useParams({ from: '/quotes/$quoteId' })
   const quote = useQuery(quoteQuery(quoteId))
+  const restore = useRestoreQuote()
 
   if (quote.isPending) return <Spinner label="Loading quote" />
   if (quote.isError) {
@@ -29,6 +31,22 @@ export function QuoteDetailPage() {
   const q = quote.data
   return (
     <article className="space-y-6">
+      {q.deletedAt && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-red-50 p-3 text-sm dark:bg-red-950/40">
+          <span>This quote was deleted.</span>
+          <Button
+            variant="secondary"
+            disabled={restore.isPending}
+            onClick={() =>
+              restore.mutate(q.id, {
+                onSuccess: () => void quote.refetch(),
+              })
+            }
+          >
+            Restore
+          </Button>
+        </div>
+      )}
       <blockquote className="text-2xl leading-snug font-semibold whitespace-pre-line">
         “{q.text}”
       </blockquote>
@@ -49,7 +67,9 @@ export function QuoteDetailPage() {
       <p className="text-sm text-stone-500">
         Added by {q.createdBy.displayName} ·{' '}
         <time dateTime={q.createdAt}>{formatAgo(q.createdAt)}</time>
+        {q.updatedAt !== q.createdAt && ' · edited'}
       </p>
+      <QuoteActions quote={q} />
     </article>
   )
 }

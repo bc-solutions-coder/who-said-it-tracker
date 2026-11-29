@@ -90,6 +90,9 @@ export const createQuoteInput = quoteFieldsInput.extend({
 })
 export type CreateQuoteInput = z.input<typeof createQuoteInput>
 
+export const updateQuoteInput = createQuoteInput.partial()
+export type UpdateQuoteInput = z.input<typeof updateQuoteInput>
+
 export const quoteSchema = z.object({
   id: z.string(),
   text: z.string(),
@@ -97,6 +100,7 @@ export const quoteSchema = z.object({
   saidAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  deletedAt: z.string().nullable(),
   person: personRefSchema,
   createdBy: userRefSchema,
   canEdit: z.boolean(),

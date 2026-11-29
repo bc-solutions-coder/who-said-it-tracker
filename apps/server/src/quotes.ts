@@ -1,15 +1,16 @@
-import { and, desc, eq, isNull, lt } from 'drizzle-orm'
+import { and, desc, eq, isNotNull, isNull, lt } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { Hono } from 'hono'
 import {
   createQuoteInput,
   quoteListQuery,
+  updateQuoteInput,
   type Quote,
   type QuotePage,
 } from '@wsi/shared'
 import type { Db } from './db/client'
 import { people, quotes, users } from './db/schema'
-import { ApiError, notFound } from './http'
+import { ApiError, forbidden, notFound } from './http'
 import { newId, now } from './ids'
 import type { AppEnv, Viewer } from './identity'
 import { parseBody, parseQuery } from './validate'
@@ -29,6 +30,7 @@ function selectQuotes(db: Db) {
       saidAt: quotes.saidAt,
       createdAt: quotes.createdAt,
       updatedAt: quotes.updatedAt,
+      deletedAt: quotes.deletedAt,
       personId: people.id,
       personName: people.name,
       creatorId: creator.id,
@@ -51,17 +53,54 @@ function toQuote(row: QuoteSelection, viewer: Viewer): Quote {
     saidAt: row.saidAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+    deletedAt: row.deletedAt,
     person: { id: row.personId, name: row.personName },
     createdBy: { id: row.creatorId, displayName: row.creatorName },
     canEdit: canEditQuote(viewer, row.creatorId),
   }
 }
 
+/** A quote the viewer may see: deleted quotes are visible to admins only. */
 export function findQuote(db: Db, viewer: Viewer, id: string) {
   const row = selectQuotes(db)
-    .where(and(eq(quotes.id, id), isNull(quotes.deletedAt)))
+    .where(
+      and(
+        eq(quotes.id, id),
+        viewer.isAdmin ? undefined : isNull(quotes.deletedAt),
+      ),
+    )
     .get()
   return row ? toQuote(row, viewer) : undefined
+}
+
+/** The live (not deleted) quote row, or 404. */
+function liveQuoteRow(db: Db, id: string) {
+  const row = db
+    .select({ id: quotes.id, createdBy: quotes.createdBy })
+    .from(quotes)
+    .where(and(eq(quotes.id, id), isNull(quotes.deletedAt)))
+    .get()
+  if (!row) throw notFound()
+  return row
+}
+
+function requireEditable(db: Db, viewer: Viewer, id: string) {
+  const row = liveQuoteRow(db, id)
+  if (!canEditQuote(viewer, row.createdBy)) throw forbidden()
+  return row
+}
+
+function requireAdmin(viewer: Viewer) {
+  if (!viewer.isAdmin) throw forbidden()
+}
+
+function assertPersonExists(db: Db, personId: string) {
+  const person = db
+    .select({ id: people.id })
+    .from(people)
+    .where(eq(people.id, personId))
+    .get()
+  if (!person) throw new ApiError(400, 'unknown_person')
 }
 
 export function quoteRoutes(db: Db) {
@@ -88,6 +127,19 @@ export function quoteRoutes(db: Db) {
     })
   })
 
+  r.get('/deleted', (c) => {
+    const viewer = c.get('viewer')
+    requireAdmin(viewer)
+    const rows = selectQuotes(db)
+      .where(isNotNull(quotes.deletedAt))
+      .orderBy(desc(quotes.deletedAt))
+      .all()
+    return c.json<QuotePage>({
+      items: rows.map((row) => toQuote(row, viewer)),
+      nextCursor: null,
+    })
+  })
+
   r.get('/:id', (c) => {
     const quote = findQuote(db, c.get('viewer'), c.req.param('id'))
     if (!quote) throw notFound()
@@ -96,12 +148,7 @@ export function quoteRoutes(db: Db) {
 
   r.post('/', async (c) => {
     const input = await parseBody(c, createQuoteInput)
-    const person = db
-      .select({ id: people.id })
-      .from(people)
-      .where(eq(people.id, input.personId))
-      .get()
-    if (!person) throw new ApiError(400, 'unknown_person')
+    assertPersonExists(db, input.personId)
 
     const viewer = c.get('viewer')
     const id = newId()
@@ -119,6 +166,44 @@ export function quoteRoutes(db: Db) {
       })
       .run()
     return c.json(findQuote(db, viewer, id), 201)
+  })
+
+  r.patch('/:id', async (c) => {
+    const viewer = c.get('viewer')
+    const { id } = requireEditable(db, viewer, c.req.param('id'))
+    const input = await parseBody(c, updateQuoteInput)
+    if (input.personId !== undefined) assertPersonExists(db, input.personId)
+
+    db.update(quotes)
+      .set({
+        personId: input.personId,
+        text: input.text,
+        context: input.context,
+        saidAt: input.saidAt,
+        updatedAt: now(),
+      })
+      .where(eq(quotes.id, id))
+      .run()
+    return c.json(findQuote(db, viewer, id))
+  })
+
+  r.delete('/:id', (c) => {
+    const { id } = requireEditable(db, c.get('viewer'), c.req.param('id'))
+    db.update(quotes).set({ deletedAt: now() }).where(eq(quotes.id, id)).run()
+    return c.body(null, 204)
+  })
+
+  r.post('/:id/restore', (c) => {
+    const viewer = c.get('viewer')
+    requireAdmin(viewer)
+    const id = c.req.param('id')
+    const result = db
+      .update(quotes)
+      .set({ deletedAt: null })
+      .where(and(eq(quotes.id, id), isNotNull(quotes.deletedAt)))
+      .run()
+    if (result.changes === 0) throw notFound()
+    return c.json(findQuote(db, viewer, id))
   })
 
   return r
