@@ -1,6 +1,6 @@
 import { createTestServer } from '@wsi/server/testing'
-import { within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import { renderApp } from './harness'
 
 describe('feed', () => {
@@ -77,5 +77,30 @@ describe('feed', () => {
     const app = renderApp({ path: '/quotes/missing' })
 
     expect(await app.findByText(/quote not found/i)).toBeInTheDocument()
+  })
+
+  it('offers a way back to the top once you have scrolled down', async () => {
+    const server = createTestServer()
+    const steve = await server.createPerson('Steve')
+    await server.createQuote({ personId: steve.id, text: 'Way up here' })
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+
+    const app = renderApp({ server })
+    await app.findByText(/Way up here/)
+    expect(
+      app.queryByRole('button', { name: /back to top/i }),
+    ).not.toBeInTheDocument()
+
+    window.scrollY = 1200
+    fireEvent.scroll(window)
+    fireEvent.click(await app.findByRole('button', { name: /back to top/i }))
+
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }))
+    window.scrollY = 0
+    fireEvent.scroll(window)
+    expect(
+      app.queryByRole('button', { name: /back to top/i }),
+    ).not.toBeInTheDocument()
+    scrollTo.mockRestore()
   })
 })

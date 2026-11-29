@@ -33,7 +33,7 @@ export function DraftQuoteForm({ draftKey, initial, ...props }: Props) {
       {showRestored && (
         <div
           role="status"
-          className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+          className="mb-4 flex items-center justify-between gap-3 rounded-sm border-l-4 border-amber-500 bg-highlight/40 px-3 py-2 text-sm text-stone-900 dark:bg-amber-950 dark:text-amber-100"
         >
           <span>Draft restored.</span>
           <button

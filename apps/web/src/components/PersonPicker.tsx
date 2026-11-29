@@ -78,7 +78,7 @@ export function PersonPicker(props: {
     return (
       <div>
         <span className="mb-1 block text-sm font-semibold">{label}</span>
-        <div className="flex items-center justify-between rounded-xl border border-amber-500 bg-amber-50 px-3 py-2 dark:bg-amber-950/30">
+        <div className="flex items-center justify-between rounded-sm border-2 border-stone-900 bg-highlight/60 px-3 py-2 dark:border-amber-500 dark:bg-amber-950/40">
           <span className="font-semibold">{props.value.name}</span>
           <button
             type="button"
@@ -123,7 +123,7 @@ export function PersonPicker(props: {
         <ul
           id={`${id}-listbox`}
           role="listbox"
-          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-sm border-2 border-stone-900 bg-[#fffaf0] py-1 shadow-[4px_4px_0_var(--color-stone-900)] dark:border-stone-100 dark:bg-stone-900 dark:shadow-[4px_4px_0_var(--color-stone-100)]"
         >
           {options.map((option, i) => (
             <li
@@ -150,13 +150,13 @@ export function PersonPicker(props: {
           createPerson.error instanceof ApiRequestError &&
           createPerson.error.status === 409
         ) && (
-          <p className="mt-1 text-sm text-red-600">
+          <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">
             {messageFor(createPerson.error)}
           </p>
         )}
       <p
         id={errorId}
-        className="mt-1 text-sm text-red-600 dark:text-red-400"
+        className="mt-1 text-sm text-amber-600 dark:text-amber-400"
         hidden={!props.error}
       >
         {props.error}

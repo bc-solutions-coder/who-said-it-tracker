@@ -20,7 +20,9 @@ export function DeletedQuotesPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">Deleted quotes</h1>
+      <h1 className="mb-6 font-serif text-5xl leading-none tracking-tight">
+        Deleted quotes
+      </h1>
       {deleted.data.items.length === 0 ? (
         <p className="py-8 text-center text-stone-500">
           Nothing has been deleted.
@@ -30,7 +32,7 @@ export function DeletedQuotesPage() {
           {deleted.data.items.map((q) => (
             <li
               key={q.id}
-              className="rounded-2xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900"
+              className="clipping rounded-[2px] bg-[#fffaf0] p-4 pt-5 dark:bg-stone-900"
             >
               <p className="font-medium whitespace-pre-line">“{q.text}”</p>
               <p className="mt-1 text-sm text-stone-500">
@@ -50,7 +52,7 @@ export function DeletedQuotesPage() {
         </ul>
       )}
       {restore.isError && (
-        <p role="alert" className="mt-2 text-red-600">
+        <p role="alert" className="mt-2 text-amber-600 dark:text-amber-400">
           {messageFor(restore.error)}
         </p>
       )}

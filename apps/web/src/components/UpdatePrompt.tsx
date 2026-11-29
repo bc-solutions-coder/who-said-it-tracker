@@ -18,20 +18,20 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-stone-900 p-3 pl-4 text-stone-50 shadow-xl dark:bg-stone-100 dark:text-stone-900"
+      className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between gap-3 -rotate-1 rounded-sm border-2 border-stone-900 bg-highlight p-3 pl-4 text-stone-950 shadow-[5px_5px_0_var(--color-stone-900)] dark:border-stone-100 dark:shadow-[5px_5px_0_var(--color-stone-100)]"
     >
       <span>A new version is available.</span>
       <div className="flex gap-1">
         <button
           type="button"
-          className="min-h-11 rounded-xl px-3 text-stone-400"
+          className="min-h-11 rounded-sm px-3 font-mono text-xs uppercase text-stone-600 underline decoration-dotted"
           onClick={() => setNeedRefresh(false)}
         >
           Later
         </button>
         <button
           type="button"
-          className="min-h-11 rounded-xl bg-amber-500 px-4 font-semibold text-stone-950"
+          className="min-h-11 rounded-sm border-2 border-stone-900 bg-stone-900 px-4 font-mono text-sm uppercase text-highlight"
           onClick={() => void updateServiceWorker(true)}
         >
           Refresh

@@ -121,7 +121,7 @@ export function TagInput(props: {
         <ul
           id={`${id}-listbox`}
           role="listbox"
-          className="absolute z-20 mt-1 w-full overflow-auto rounded-xl border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900"
+          className="absolute z-20 mt-1 w-full overflow-auto rounded-sm border-2 border-stone-900 bg-[#fffaf0] py-1 shadow-[4px_4px_0_var(--color-stone-900)] dark:border-stone-100 dark:bg-stone-900 dark:shadow-[4px_4px_0_var(--color-stone-100)]"
         >
           {options.map((tag, i) => (
             <li
@@ -140,7 +140,7 @@ export function TagInput(props: {
         </ul>
       )}
       {props.error && (
-        <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+        <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">
           {props.error}
         </p>
       )}

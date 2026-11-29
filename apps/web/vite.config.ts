@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
-const THEME = '#1c1917'
+// Newsprint paper, matching the app background.
+const THEME = '#f5eedf'
 
 // Busts the persisted offline query cache whenever a new build ships.
 process.env.VITE_BUILD_ID ??= new Date().toISOString()
@@ -20,7 +21,7 @@ export default defineConfig({
       includeAssets: [
         'favicon.ico',
         'apple-touch-icon-180x180.png',
-        'icon.svg',
+        'logo-mark.png',
       ],
       manifest: {
         name: 'Who Said It',
@@ -45,7 +46,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff2}'],
+        // The full-size logo only feeds the icon generator.
+        globIgnores: ['logo.png'],
         navigateFallback: '/index.html',
         // API calls, health checks and the sign-in bounce must reach the network.
         navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/signin/],

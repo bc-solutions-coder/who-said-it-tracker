@@ -17,7 +17,7 @@ export function QuoteActions({ quote }: { quote: Quote }) {
       <div
         role="alertdialog"
         aria-labelledby="confirm-delete"
-        className="rounded-2xl border border-red-300 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/40"
+        className="rounded-sm border-2 border-dashed border-amber-500 bg-amber-50 p-4 dark:bg-amber-950/40"
       >
         <p id="confirm-delete" className="mb-3 font-semibold">
           Delete this quote? It will disappear for everyone.
@@ -39,7 +39,10 @@ export function QuoteActions({ quote }: { quote: Quote }) {
           </Button>
         </div>
         {remove.isError && (
-          <p role="alert" className="mt-2 text-sm text-red-600">
+          <p
+            role="alert"
+            className="mt-2 text-sm text-amber-600 dark:text-amber-400"
+          >
             {messageFor(remove.error)}
           </p>
         )}
@@ -52,7 +55,7 @@ export function QuoteActions({ quote }: { quote: Quote }) {
       <Link
         to="/quotes/$quoteId/edit"
         params={{ quoteId: quote.id }}
-        className="inline-flex min-h-11 items-center rounded-xl border border-stone-300 px-4 font-semibold hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+        className="inline-flex min-h-11 items-center rounded-sm border-2 border-stone-900 bg-[#fffaf0] px-4 font-mono text-sm font-medium tracking-wide uppercase shadow-[3px_3px_0_var(--color-stone-900)] transition-all hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--color-stone-900)] dark:border-stone-100 dark:bg-stone-900 dark:shadow-[3px_3px_0_var(--color-stone-100)]"
       >
         Edit
       </Link>

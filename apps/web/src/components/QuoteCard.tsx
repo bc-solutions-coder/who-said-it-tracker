@@ -6,26 +6,37 @@ import { TagLinks } from './TagList'
 
 export function QuoteCard({ quote }: { quote: Quote }) {
   return (
-    <article className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
+    <article className="clipping rounded-[2px] bg-[#fffaf0] px-5 pt-6 pb-4 dark:bg-stone-900">
       <Link
         to="/quotes/$quoteId"
         params={{ quoteId: quote.id }}
-        className="block text-lg leading-snug font-medium whitespace-pre-line"
+        className="relative block font-serif text-[1.65rem] leading-[1.15] whitespace-pre-line text-stone-900 decoration-amber-500 decoration-2 underline-offset-4 hover:underline dark:text-stone-50"
       >
-        <span aria-hidden>“</span>
+        <span aria-hidden className="-ml-[0.4em] text-amber-500">
+          “
+        </span>
         {quote.text}
-        <span aria-hidden>”</span>
+        <span aria-hidden className="text-amber-500">
+          ”
+        </span>
       </Link>
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-stone-500">
+      <div className="mt-4 flex flex-wrap items-baseline gap-x-2 border-t border-dashed border-stone-300 pt-3 dark:border-stone-700">
+        <span aria-hidden className="text-amber-500">
+          —
+        </span>
         <Link
           to="/people/$personId"
           params={{ personId: quote.person.id }}
-          className="font-semibold text-stone-700 hover:underline dark:text-stone-300"
+          className="highlight text-lg font-bold tracking-tight text-stone-900 dark:text-stone-50"
         >
           {quote.person.name}
         </Link>
-        <span aria-hidden>·</span>
-        <time dateTime={quote.createdAt}>{formatAgo(quote.createdAt)}</time>
+        <time
+          dateTime={quote.createdAt}
+          className="kicker ml-auto text-stone-500"
+        >
+          {formatAgo(quote.createdAt)}
+        </time>
       </div>
       {quote.tags.length > 0 && (
         <div className="mt-3">

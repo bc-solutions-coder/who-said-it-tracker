@@ -9,7 +9,7 @@ export function TagLinks({ tags }: { tags: string[] }) {
           <Link
             to="/tags/$tag"
             params={{ tag }}
-            className="rounded-full bg-stone-100 px-2.5 py-1 text-sm text-stone-600 hover:bg-amber-100 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-amber-900/40"
+            className="inline-block border border-dashed border-stone-400 px-2 py-0.5 font-mono text-xs text-stone-600 transition-colors hover:border-solid hover:border-amber-500 hover:bg-amber-500 hover:text-stone-50 dark:border-stone-600 dark:text-stone-300"
           >
             #{tag}
           </Link>

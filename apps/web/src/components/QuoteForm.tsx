@@ -47,7 +47,7 @@ export function QuoteForm(props: {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5" noValidate>
+    <form onSubmit={submit} className="space-y-4" noValidate>
       <PersonPicker
         value={values.person}
         onChange={(person) => update({ person })}
@@ -120,7 +120,7 @@ export function QuoteForm(props: {
       />
 
       {props.formError && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-amber-600 dark:text-amber-400">
           {props.formError}
         </p>
       )}

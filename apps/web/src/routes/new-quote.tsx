@@ -22,7 +22,9 @@ export function NewQuotePage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">Add a quote</h1>
+      <h1 className="mb-4 font-serif text-5xl leading-none tracking-tight">
+        Add a quote
+      </h1>
       <DraftQuoteForm
         draftKey={quoteDraftKey.create}
         initial={emptyQuoteForm}

@@ -25,22 +25,29 @@ export function ReactionBar({ quote }: { quote: Quote }) {
               aria-pressed={reacted}
               disabled={disabled}
               onClick={() => reaction.mutate({ emoji, on: !reacted })}
-              className={`inline-flex min-h-9 items-center gap-1 rounded-full border px-2.5 text-sm transition-colors ${
+              className={`inline-flex min-h-9 items-center gap-1 rounded-full border-2 px-2.5 text-sm transition-all duration-200 ease-[cubic-bezier(.2,.9,.3,1.6)] active:scale-90 disabled:cursor-not-allowed ${
                 reacted
-                  ? 'border-amber-500 bg-amber-100 dark:bg-amber-900/40'
+                  ? 'scale-105 -rotate-3 border-stone-900 bg-highlight shadow-[2px_2px_0_var(--color-stone-900)] dark:border-stone-100 dark:bg-amber-500 dark:shadow-[2px_2px_0_var(--color-stone-100)]'
                   : summary
-                    ? 'border-stone-200 bg-white dark:border-stone-700 dark:bg-stone-900'
-                    : 'border-transparent opacity-60 hover:opacity-100'
+                    ? 'border-stone-300 bg-transparent hover:-rotate-2 dark:border-stone-700'
+                    : 'border-transparent opacity-60 grayscale-[0.7] hover:scale-110 hover:opacity-100 hover:grayscale-0 dark:opacity-75'
               }`}
             >
               <span aria-hidden>{emoji}</span>
-              {summary && <span className="tabular-nums">{summary.count}</span>}
+              {summary && (
+                <span className="font-mono text-xs tabular-nums">
+                  {summary.count}
+                </span>
+              )}
             </button>
           )
         })}
       </div>
       {reaction.isError && (
-        <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+        <p
+          role="alert"
+          className="kicker mt-1.5 text-amber-600 dark:text-amber-400"
+        >
           Couldn't save your reaction. Try again.
         </p>
       )}
@@ -53,9 +60,7 @@ export function Reactors({ quote }: { quote: Quote }) {
   if (withUsers.length === 0) return null
   return (
     <section>
-      <h2 className="mb-1 text-sm font-semibold tracking-wide text-stone-500 uppercase">
-        Reactions
-      </h2>
+      <h2 className="kicker mb-2 text-stone-500">Reactions</h2>
       <ul className="space-y-1 text-sm">
         {withUsers.map((r) => (
           <li key={r.emoji}>

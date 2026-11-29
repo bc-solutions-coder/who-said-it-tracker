@@ -9,12 +9,12 @@ export default defineConfig({
     ...minimal2023Preset,
     maskable: {
       ...minimal2023Preset.maskable,
-      resizeOptions: { background: '#1c1917' },
+      resizeOptions: { background: '#f5eedf' },
     },
     apple: {
       ...minimal2023Preset.apple,
-      resizeOptions: { background: '#1c1917' },
+      resizeOptions: { background: '#f5eedf' },
     },
   },
-  images: ['public/icon.svg'],
+  images: ['public/logo.png'],
 })

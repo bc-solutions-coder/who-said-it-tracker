@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { BackToTop } from '../components/BackToTop'
 import { QuoteCard } from '../components/QuoteCard'
 import { Button, inputClass, Spinner } from '../components/ui'
 import { messageFor } from '../lib/errors'
@@ -37,7 +38,7 @@ export function QuoteList({
   if (quotes.isPending) return <Spinner label="Loading quotes" />
   if (quotes.isError) {
     return (
-      <p role="alert" className="text-red-600">
+      <p role="alert" className="text-amber-600 dark:text-amber-400">
         {messageFor(quotes.error)}
       </p>
     )
@@ -47,11 +48,20 @@ export function QuoteList({
   if (items.length === 0) {
     return (
       empty ?? (
-        <div className="py-12 text-center text-stone-500">
-          <p>No quotes yet.</p>
+        <div className="py-16 text-center">
+          <p
+            aria-hidden
+            className="font-serif text-8xl leading-none text-amber-500"
+          >
+            “ ”
+          </p>
+          <p className="mt-2 font-serif text-3xl italic">No quotes yet.</p>
+          <p className="kicker mt-2 text-stone-500">
+            Somebody's going to say something dumb soon.
+          </p>
           <Link
             to="/quotes/new"
-            className="mt-2 inline-block font-semibold text-amber-700 underline dark:text-amber-400"
+            className="highlight mt-5 inline-block text-lg font-bold"
           >
             Add the first one
           </Link>
@@ -61,7 +71,7 @@ export function QuoteList({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-7 pt-2">
       {items.map((quote) => (
         <QuoteCard key={quote.id} quote={quote} />
       ))}
@@ -96,6 +106,7 @@ export function FeedPage() {
         filters={filters}
         empty={filtered ? <NoMatches /> : undefined}
       />
+      <BackToTop />
     </div>
   )
 }
@@ -104,7 +115,10 @@ function NoMatches() {
   const navigate = useNavigate()
   return (
     <div className="py-12 text-center text-stone-500">
-      <p>No quotes match. Try fewer words or another filter.</p>
+      <p className="font-serif text-2xl text-stone-700 italic dark:text-stone-300">
+        No quotes match.
+      </p>
+      <p className="kicker mt-1">Try fewer words or another filter.</p>
       <Button
         variant="secondary"
         className="mt-3"

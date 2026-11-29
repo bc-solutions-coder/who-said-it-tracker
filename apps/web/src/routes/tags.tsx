@@ -13,7 +13,9 @@ export function TagsPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">Tags</h1>
+      <h1 className="mb-6 font-serif text-5xl leading-none tracking-tight">
+        Tags
+      </h1>
       {tags.data.length === 0 ? (
         <p className="py-8 text-center text-stone-500">
           No tags yet. Add some when you save a quote.
@@ -44,7 +46,9 @@ export function TagPage() {
   const { tag } = useParams({ from: '/tags/$tag' })
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">#{tag}</h1>
+      <h1 className="mb-6 font-serif text-5xl leading-none tracking-tight">
+        #{tag}
+      </h1>
       <QuoteList
         filters={{ tag }}
         empty={

@@ -23,13 +23,15 @@ export function PeoplePage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">People</h1>
+      <h1 className="mb-6 font-serif text-5xl leading-none tracking-tight">
+        People
+      </h1>
       {people.data.length === 0 ? (
         <p className="py-8 text-center text-stone-500">
           Nobody has been quoted yet.
         </p>
       ) : (
-        <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900">
+        <ul className="divide-y divide-stone-200 overflow-hidden rounded-sm border-2 border-stone-900 bg-[#fffaf0] shadow-[4px_4px_0_var(--color-stone-900)] dark:divide-stone-800 dark:border-stone-100 dark:bg-stone-900 dark:shadow-[4px_4px_0_var(--color-stone-100)]">
           {people.data.map((person) => (
             <li key={person.id}>
               <Link
@@ -71,7 +73,9 @@ export function PersonPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">{p.name}</h1>
+        <h1 className="font-serif text-5xl leading-none tracking-tight">
+          {p.name}
+        </h1>
         <p className="text-sm text-stone-500">
           {p.quoteCount} {p.quoteCount === 1 ? 'quote' : 'quotes'}
           {p.user && ` · linked to ${p.user.displayName}`}
@@ -91,7 +95,7 @@ export function PersonPage() {
 function AdminPersonControls({ person }: { person: Person }) {
   return (
     <details
-      className="rounded-2xl border border-stone-200 p-4 dark:border-stone-800"
+      className="rounded-sm border-2 border-dashed border-stone-400 p-4 dark:border-stone-600"
       open
     >
       <summary className="cursor-pointer text-sm font-semibold text-stone-500">
@@ -145,7 +149,7 @@ function RenamePerson({ person }: { person: Person }) {
         aria-invalid={error ? true : undefined}
       />
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-amber-600 dark:text-amber-400">
           {error}
         </p>
       )}
@@ -185,7 +189,10 @@ function LinkPerson({ person }: { person: Person }) {
         ))}
       </select>
       {update.isError && (
-        <p role="alert" className="mt-1 text-sm text-red-600">
+        <p
+          role="alert"
+          className="mt-1 text-sm text-amber-600 dark:text-amber-400"
+        >
           {messageFor(update.error)}
         </p>
       )}
@@ -239,7 +246,7 @@ function MergePerson({ person }: { person: Person }) {
         <div
           role="alertdialog"
           aria-labelledby="confirm-merge"
-          className="mt-2 rounded-xl bg-red-50 p-3 dark:bg-red-950/40"
+          className="mt-2 rounded-sm border-2 border-dashed border-amber-500 bg-amber-50 p-3 dark:bg-amber-950/40"
         >
           <p id="confirm-merge" className="mb-2 text-sm">
             Move all of {person.name}'s quotes to {target.name} and remove{' '}
@@ -272,7 +279,10 @@ function MergePerson({ person }: { person: Person }) {
         </div>
       )}
       {merge.isError && (
-        <p role="alert" className="mt-1 text-sm text-red-600">
+        <p
+          role="alert"
+          className="mt-1 text-sm text-amber-600 dark:text-amber-400"
+        >
           {messageFor(merge.error)}
         </p>
       )}

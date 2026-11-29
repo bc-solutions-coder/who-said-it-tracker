@@ -25,7 +25,9 @@ export function EditQuotePage() {
   const q = quote.data
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">Edit quote</h1>
+      <h1 className="mb-4 font-serif text-5xl leading-none tracking-tight">
+        Edit quote
+      </h1>
       <DraftQuoteForm
         key={quoteId}
         draftKey={quoteDraftKey.edit(quoteId)}
