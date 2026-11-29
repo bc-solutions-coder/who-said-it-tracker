@@ -63,3 +63,18 @@ export const quoteTags = sqliteTable(
     index('quote_tags_tag_idx').on(t.tagId),
   ],
 )
+
+export const reactions = sqliteTable(
+  'reactions',
+  {
+    quoteId: text('quote_id')
+      .notNull()
+      .references(() => quotes.id),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    emoji: text('emoji').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.quoteId, t.userId, t.emoji] })],
+)

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { collapseWhitespace } from './normalize'
+import { reactionSummarySchema } from './reactions'
 import { normalizeTags, TAGS_PER_QUOTE_MAX } from './tags'
 
 export const apiErrorSchema = z.object({
@@ -118,6 +119,7 @@ export const quoteSchema = z.object({
   person: personRefSchema,
   createdBy: userRefSchema,
   tags: z.array(z.string()),
+  reactions: z.array(reactionSummarySchema),
   canEdit: z.boolean(),
 })
 export type Quote = z.infer<typeof quoteSchema>

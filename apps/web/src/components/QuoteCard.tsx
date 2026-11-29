@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { Quote } from '@wsi/shared'
 import { formatAgo } from '../lib/format'
+import { ReactionBar } from './ReactionBar'
 import { TagLinks } from './TagList'
 
 export function QuoteCard({ quote }: { quote: Quote }) {
@@ -27,6 +28,9 @@ export function QuoteCard({ quote }: { quote: Quote }) {
           <TagLinks tags={quote.tags} />
         </div>
       )}
+      <div className="mt-3">
+        <ReactionBar quote={quote} />
+      </div>
     </article>
   )
 }

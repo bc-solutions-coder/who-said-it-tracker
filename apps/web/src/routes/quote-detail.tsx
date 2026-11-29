@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import { QuoteActions } from '../components/QuoteActions'
+import { ReactionBar, Reactors } from '../components/ReactionBar'
 import { TagLinks } from '../components/TagList'
 import { Button, Spinner } from '../components/ui'
 import { ApiRequestError } from '../lib/api'
@@ -66,6 +67,8 @@ export function QuoteDetailPage() {
         </section>
       )}
       <TagLinks tags={q.tags} />
+      <ReactionBar quote={q} />
+      <Reactors quote={q} />
       <p className="text-sm text-stone-500">
         Added by {q.createdBy.displayName} ·{' '}
         <time dateTime={q.createdAt}>{formatAgo(q.createdAt)}</time>

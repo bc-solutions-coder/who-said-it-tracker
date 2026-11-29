@@ -29,6 +29,13 @@
       "when": 1795975923376,
       "tag": "0003_quotes_fts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795976023242,
+      "tag": "0004_plain_rick_jones",
+      "breakpoints": true
     }
   ]
 }

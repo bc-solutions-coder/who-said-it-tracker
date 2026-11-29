@@ -14,6 +14,7 @@ import { people, quoteTags, quotes, tags, users } from './db/schema'
 import { ApiError, forbidden, notFound } from './http'
 import { newId, now } from './ids'
 import type { AppEnv, Viewer } from './identity'
+import { reactionsForQuotes } from './reactions'
 import { matchesSearch } from './search'
 import { setQuoteTags, tagsForQuotes } from './tags'
 import { parseBody, parseQuery } from './validate'
@@ -52,6 +53,7 @@ function toQuote(
   row: QuoteSelection,
   viewer: Viewer,
   tagNames: string[] = [],
+  reactionList: Quote['reactions'] = [],
 ): Quote {
   return {
     id: row.id,
@@ -64,21 +66,35 @@ function toQuote(
     person: { id: row.personId, name: row.personName },
     createdBy: { id: row.creatorId, displayName: row.creatorName },
     tags: tagNames,
+    reactions: reactionList,
     canEdit: canEditQuote(viewer, row.creatorId),
   }
 }
 
-/** Convert rows to API quotes, loading all their tags in one query. */
-export function toQuotes(db: Db, rows: QuoteSelection[], viewer: Viewer) {
-  const tagMap = tagsForQuotes(
-    db,
-    rows.map((r) => r.id),
+/** Convert rows to API quotes, batch-loading their tags and reactions. */
+export function toQuotes(
+  db: Db,
+  rows: QuoteSelection[],
+  viewer: Viewer,
+  { withReactors = false } = {},
+) {
+  const ids = rows.map((r) => r.id)
+  const tagMap = tagsForQuotes(db, ids)
+  const reactionMap = reactionsForQuotes(db, ids, viewer.user.id, {
+    withUsers: withReactors,
+  })
+  return rows.map((row) =>
+    toQuote(row, viewer, tagMap.get(row.id), reactionMap.get(row.id)),
   )
-  return rows.map((row) => toQuote(row, viewer, tagMap.get(row.id)))
 }
 
 /** A quote the viewer may see: deleted quotes are visible to admins only. */
-export function findQuote(db: Db, viewer: Viewer, id: string) {
+export function findQuote(
+  db: Db,
+  viewer: Viewer,
+  id: string,
+  opts: { withReactors?: boolean } = {},
+) {
   const row = selectQuotes(db)
     .where(
       and(
@@ -87,7 +103,7 @@ export function findQuote(db: Db, viewer: Viewer, id: string) {
       ),
     )
     .get()
-  return row ? toQuotes(db, [row], viewer)[0] : undefined
+  return row ? toQuotes(db, [row], viewer, opts)[0] : undefined
 }
 
 /** The live (not deleted) quote row, or 404. */
@@ -172,7 +188,9 @@ export function quoteRoutes(db: Db) {
   })
 
   r.get('/:id', (c) => {
-    const quote = findQuote(db, c.get('viewer'), c.req.param('id'))
+    const quote = findQuote(db, c.get('viewer'), c.req.param('id'), {
+      withReactors: true,
+    })
     if (!quote) throw notFound()
     return c.json(quote)
   })

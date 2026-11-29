@@ -16,7 +16,7 @@ export interface RenderAppOptions {
   as?: TestIdentity
   server?: TestServer
   /** Intercept a request before it reaches the server (e.g. to fake Pangolin's login page). */
-  intercept?: (request: Request) => Response | undefined
+  intercept?: (request: Request) => Response | Promise<Response> | undefined
 }
 
 /**
