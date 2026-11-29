@@ -15,6 +15,7 @@ describe('people', () => {
       id: expect.any(String),
       name: 'Big Steve',
       quoteCount: 0,
+      user: null,
     })
   })
 
@@ -61,8 +62,8 @@ describe('people', () => {
     const people = await (await server.request('/api/people')).json()
 
     expect(people).toEqual([
-      { id: expect.any(String), name: 'amy', quoteCount: 0 },
-      { id: zed.id, name: 'Zed', quoteCount: 2 },
+      { id: expect.any(String), name: 'amy', quoteCount: 0, user: null },
+      { id: zed.id, name: 'Zed', quoteCount: 2, user: null },
     ])
   })
 })

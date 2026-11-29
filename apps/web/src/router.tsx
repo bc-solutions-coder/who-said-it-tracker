@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { FeedPage } from './routes/feed'
 import { NewQuotePage } from './routes/new-quote'
 import { QuoteDetailPage } from './routes/quote-detail'
+import { PeoplePage, PersonPage } from './routes/people'
 import { RootLayout } from './routes/root'
 import { TagPage, TagsPage } from './routes/tags'
 
@@ -74,7 +75,21 @@ const tagRoute = createRoute({
   component: TagPage,
 })
 
+const peopleRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/people',
+  component: PeoplePage,
+})
+
+const personRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/people/$personId',
+  component: PersonPage,
+})
+
 const routeTree = rootRoute.addChildren([
+  peopleRoute,
+  personRoute,
   tagsRoute,
   tagRoute,
   feedRoute,

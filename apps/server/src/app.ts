@@ -1,8 +1,10 @@
 import { Hono } from 'hono'
-import type { Me } from '@wsi/shared'
+import { asc } from 'drizzle-orm'
+import type { Me, UserRef } from '@wsi/shared'
 import type { Config } from './config'
 import type { Db } from './db/client'
-import { errorBody, handleError } from './http'
+import { users } from './db/schema'
+import { errorBody, forbidden, handleError } from './http'
 import { identity, type AppEnv } from './identity'
 import { peopleRoutes } from './people'
 import { quoteRoutes } from './quotes'
@@ -26,6 +28,17 @@ export function createApp({ db, config }: AppDeps) {
       email: user.email,
       isAdmin,
     })
+  })
+
+  api.get('/users', (c) => {
+    if (!c.get('viewer').isAdmin) throw forbidden()
+    return c.json<UserRef[]>(
+      db
+        .select({ id: users.id, displayName: users.displayName })
+        .from(users)
+        .orderBy(asc(users.displayName))
+        .all(),
+    )
   })
 
   api.route('/people', peopleRoutes(db))

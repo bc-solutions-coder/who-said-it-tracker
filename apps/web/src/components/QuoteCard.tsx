@@ -17,9 +17,13 @@ export function QuoteCard({ quote }: { quote: Quote }) {
         <span aria-hidden>”</span>
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-stone-500">
-        <span className="font-semibold text-stone-700 dark:text-stone-300">
+        <Link
+          to="/people/$personId"
+          params={{ personId: quote.person.id }}
+          className="font-semibold text-stone-700 hover:underline dark:text-stone-300"
+        >
           {quote.person.name}
-        </span>
+        </Link>
         <span aria-hidden>·</span>
         <time dateTime={quote.createdAt}>{formatAgo(quote.createdAt)}</time>
       </div>

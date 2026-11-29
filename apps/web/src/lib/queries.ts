@@ -8,6 +8,9 @@ import {
   meSchema,
   personSchema,
   tagSchema,
+  userRefSchema,
+  type MergePersonInput,
+  type UpdatePersonInput,
   quotePageSchema,
   quoteSchema,
   type CreatePersonInput,
@@ -136,6 +139,47 @@ export function useRestoreQuote() {
         qc.invalidateQueries({ queryKey: ['quotes'] }),
         qc.invalidateQueries({ queryKey: ['people'] }),
         qc.invalidateQueries({ queryKey: ['tags'] }),
+      ])
+    },
+  })
+}
+
+export const personQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['people', 'detail', id],
+    queryFn: ({ signal }) => api(`/people/${id}`, personSchema, { signal }),
+  })
+
+export const usersQuery = queryOptions({
+  queryKey: ['users'],
+  queryFn: ({ signal }) => api('/users', z.array(userRefSchema), { signal }),
+})
+
+export function useUpdatePerson(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: UpdatePersonInput) =>
+      api(`/people/${id}`, personSchema, { method: 'PATCH', json: input }),
+    onSuccess: async (person) => {
+      qc.setQueryData(personQuery(id).queryKey, person)
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['people'] }),
+        qc.invalidateQueries({ queryKey: ['quotes'] }),
+      ])
+    },
+  })
+}
+
+export function useMergePerson(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: MergePersonInput) =>
+      api(`/people/${id}/merge`, personSchema, { method: 'POST', json: input }),
+    onSuccess: async () => {
+      qc.removeQueries({ queryKey: personQuery(id).queryKey })
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['people'] }),
+        qc.invalidateQueries({ queryKey: ['quotes'] }),
       ])
     },
   })

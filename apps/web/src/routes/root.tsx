@@ -44,6 +44,15 @@ export function RootLayout() {
             Feed
           </Link>
           <Link
+            to="/people"
+            className="text-stone-500 hover:text-stone-900 dark:hover:text-stone-100"
+            activeProps={{
+              className: 'font-semibold text-stone-900 dark:text-stone-100',
+            }}
+          >
+            People
+          </Link>
+          <Link
             to="/tags"
             className="text-stone-500 hover:text-stone-900 dark:hover:text-stone-100"
             activeProps={{

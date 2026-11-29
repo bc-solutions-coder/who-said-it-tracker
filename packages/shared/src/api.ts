@@ -45,11 +45,21 @@ const personName = z
 export const createPersonInput = z.object({ name: personName })
 export type CreatePersonInput = z.input<typeof createPersonInput>
 
+export const updatePersonInput = z.object({
+  name: personName.optional(),
+  userId: z.string().min(1).nullable().optional(),
+})
+export type UpdatePersonInput = z.input<typeof updatePersonInput>
+
+export const mergePersonInput = z.object({ intoId: z.string().min(1) })
+export type MergePersonInput = z.input<typeof mergePersonInput>
+
 export const personRefSchema = z.object({ id: z.string(), name: z.string() })
 export type PersonRef = z.infer<typeof personRefSchema>
 
 export const personSchema = personRefSchema.extend({
   quoteCount: z.number().int(),
+  user: userRefSchema.nullable(),
 })
 export type Person = z.infer<typeof personSchema>
 
