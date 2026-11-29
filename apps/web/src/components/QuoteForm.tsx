@@ -6,7 +6,7 @@ import {
 } from '@quotable/shared'
 import { useId, useState, type FormEvent } from 'react'
 import type { FieldErrors } from '../lib/errors'
-import { LabelPicker } from './Labels'
+import { LabelSelect } from './Labels'
 import { PersonPicker } from './PersonPicker'
 import { TagInput } from './TagInput'
 import { Button, FieldError, inputClass } from './ui'
@@ -121,7 +121,14 @@ export function QuoteForm(props: {
         <FieldError id={`${id}-said-error`}>{errors.saidAt}</FieldError>
       </div>
 
-      <LabelPicker
+      <LabelSelect
+        label={
+          <>
+            Labels{' '}
+            <span className="font-normal text-stone-500">(optional)</span>
+          </>
+        }
+        placeholder="e.g. Savage, Iconic"
         value={values.labels}
         onChange={(labels) => update({ labels })}
       />

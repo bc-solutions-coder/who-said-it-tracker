@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { BackToTop } from '../components/BackToTop'
 import { sortLabelColors } from '@quotable/shared'
-import { LabelFilter } from '../components/Labels'
+import { LabelSelect } from '../components/Labels'
 import { QuoteCard } from '../components/QuoteCard'
 import { Button, inputClass, Spinner } from '../components/ui'
 import { messageFor } from '../lib/errors'
@@ -215,7 +215,10 @@ function FeedFilters() {
           ))}
         </select>
       </div>
-      <LabelFilter
+      <LabelSelect
+        label="Filter by label"
+        hideLabel
+        placeholder="Filter by label"
         value={search.labels ?? []}
         onChange={(labels) =>
           void navigate({

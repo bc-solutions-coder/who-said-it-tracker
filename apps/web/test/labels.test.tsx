@@ -26,18 +26,16 @@ describe('colour labels', () => {
     await app.user.click(await app.findByRole('option', { name: 'Steve' }))
     await app.user.type(app.getByLabelText(/what did they say/i), 'Bold move')
 
-    const labels = app.getByRole('group', { name: /labels/i })
-    const savage = await within(labels).findByRole('button', {
-      name: 'Savage',
-    })
-    await app.user.click(savage)
-    await app.user.click(within(labels).getByRole('button', { name: 'Iconic' }))
-    expect(savage).toHaveAttribute('aria-pressed', 'true')
-    // Clicking again unmarks it.
-    await app.user.click(within(labels).getByRole('button', { name: 'Iconic' }))
-    await app.user.click(
-      within(labels).getByRole('button', { name: 'Wholesome' }),
-    )
+    const labels = app.getByRole('combobox', { name: /labels/i })
+    await app.user.click(labels)
+    // Focusing lists every label; picking one keeps the list open.
+    await app.user.click(await app.findByRole('option', { name: 'Savage' }))
+    await app.user.click(app.getByRole('option', { name: 'Iconic' }))
+    expect(app.queryByRole('option', { name: 'Savage' })).toBeNull()
+    // Removing a chip puts it back.
+    await app.user.click(app.getByRole('button', { name: 'Remove Iconic' }))
+    // Typing filters; Enter picks the first match.
+    await app.user.type(labels, 'whole{Enter}')
     await app.user.click(app.getByRole('button', { name: /save quote/i }))
 
     const article = await app.findByRole('article')
@@ -61,27 +59,21 @@ describe('colour labels', () => {
     const app = renderApp({ server })
     await waitFor(() => expect(app.queryAllByRole('article')).toHaveLength(3))
 
-    const filter = app.getByRole('group', { name: /filter by label/i })
-    const savage = await within(filter).findByRole('button', {
-      name: /savage/i,
-    })
-    await app.user.click(savage)
+    const filter = app.getByRole('combobox', { name: /filter by label/i })
+    await app.user.type(filter, 'sav{Enter}')
     await waitFor(() => expect(articleTexts(app)).toEqual(['“a”']))
 
-    await app.user.click(
-      within(filter).getByRole('button', { name: /wholesome/i }),
-    )
+    await app.user.type(filter, 'wholesome{Enter}')
     await waitFor(() => expect(articleTexts(app)).toEqual(['“b”', '“a”']))
     expect(app.router.state.location.search).toMatchObject({
       labels: ['red', 'blue'],
     })
-    expect(savage).toHaveAttribute('aria-pressed', 'true')
 
-    // Tapping a selected label deselects it.
-    await app.user.click(savage)
+    await app.user.click(app.getByRole('button', { name: 'Remove Savage' }))
     await waitFor(() => expect(articleTexts(app)).toEqual(['“b”']))
 
-    await app.user.click(within(filter).getByRole('button', { name: /all/i }))
+    // Backspace in the empty input removes the last label.
+    await app.user.type(filter, '{Backspace}')
     await waitFor(() => expect(app.queryAllByRole('article')).toHaveLength(3))
     expect(app.router.state.location.search).not.toHaveProperty('labels')
   })
@@ -93,10 +85,9 @@ describe('colour labels', () => {
     const app = renderApp({ server, path: '/?labels=red' })
 
     await waitFor(() => expect(articleTexts(app)).toEqual(['“a”']))
-    const filter = app.getByRole('group', { name: /filter by label/i })
     expect(
-      within(filter).getByRole('button', { name: /savage/i }),
-    ).toHaveAttribute('aria-pressed', 'true')
+      await app.findByRole('button', { name: 'Remove Savage' }),
+    ).toBeInTheDocument()
   })
 
   it('changes labels when editing a quote', async () => {
@@ -108,16 +99,14 @@ describe('colour labels', () => {
     })
     const app = renderApp({ server, path: `/quotes/${quote.id}/edit` })
 
-    const labels = await app.findByRole('group', { name: /labels/i })
-    const savage = within(labels).getByRole('button', { name: 'Savage' })
-    expect(savage).toHaveAttribute('aria-pressed', 'true')
-    await app.user.click(savage)
     await app.user.click(
-      within(labels).getByRole('button', { name: 'Dramatic' }),
+      await app.findByRole('button', { name: 'Remove Savage' }),
     )
+    await app.user.click(app.getByRole('combobox', { name: /labels/i }))
+    await app.user.click(await app.findByRole('option', { name: 'Dramatic' }))
     await app.user.click(app.getByRole('button', { name: /save changes/i }))
 
-    const chips = await app.findByRole('list', { name: /labels/i })
+    const chips = await app.findByRole('list', { name: /^labels$/i })
     expect(within(chips).getByRole('listitem')).toHaveTextContent('Dramatic')
   })
 
