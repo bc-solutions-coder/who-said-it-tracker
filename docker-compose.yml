@@ -6,16 +6,18 @@
 #   QUOTABLE_DOMAIN     (required) hostname Pangolin serves, e.g. quotes.example.com
 #   ADMIN_REMOTE_USERS  comma-separated Pangolin Remote-User values with admin rights
 #   NEWT_NETWORK        Docker network the Newt container is on (default: newt)
+#   QUOTABLE_TAG        image tag to run (default: latest; or pin e.g. sha-1a2b3c4)
 # No ports are published: the only way in is through the Newt tunnel, which
 # is what makes Pangolin's identity headers trustworthy.
 services:
   quotable:
-    # Built on the host from this repo's checkout, so no registry login is
-    # needed. `pull_policy: build` rebuilds on every (re)deploy, so a redeploy
-    # always runs the latest code (unchanged layers come from the build cache).
-    image: quotable:local
-    build: .
-    pull_policy: build
+    # Built and published by CI (.github/workflows/ci.yml) after every passing
+    # push to main. The image is public (it holds only the built app, never
+    # data or secrets), so the host needs no registry login or build tooling.
+    # Pin a version with QUOTABLE_TAG=sha-<commit>.
+    image: ghcr.io/bc-solutions-coder/quotable:${QUOTABLE_TAG:-latest}
+    # Always fetch the newest image when the stack is (re)deployed.
+    pull_policy: always
     container_name: quotable
     restart: unless-stopped
     # Only these variables reach the container, so dev-only settings (like
