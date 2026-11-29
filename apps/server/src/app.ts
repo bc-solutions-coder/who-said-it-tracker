@@ -4,8 +4,8 @@ import type { Me, UserRef } from '@wsi/shared'
 import type { Config } from './config'
 import type { Db } from './db/client'
 import { users } from './db/schema'
-import { errorBody, forbidden, handleError } from './http'
-import { identity, type AppEnv } from './identity'
+import { errorBody, handleError } from './http'
+import { identity, requireAdmin, type AppEnv } from './identity'
 import { jsonLogger, requestLog, type LogEnv, type Logger } from './log'
 import { peopleRoutes } from './people'
 import { quoteRoutes } from './quotes'
@@ -33,7 +33,7 @@ export function createApp({ db, config, log = jsonLogger }: AppDeps) {
   })
 
   api.get('/users', (c) => {
-    if (!c.get('viewer').isAdmin) throw forbidden()
+    requireAdmin(c.get('viewer'))
     return c.json<UserRef[]>(
       db
         .select({ id: users.id, displayName: users.displayName })

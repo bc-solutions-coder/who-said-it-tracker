@@ -1,6 +1,6 @@
 import { and, asc, count, eq, inArray, isNull, like } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { tagListQuery, type Tag } from '@wsi/shared'
+import { normalizeTag, tagListQuery, type Tag } from '@wsi/shared'
 import type { Db } from './db/client'
 import { quoteTags, quotes, tags } from './db/schema'
 import { newId } from './ids'
@@ -55,7 +55,8 @@ export function tagRoutes(db: Db) {
 
   r.get('/', (c) => {
     const { prefix } = parseQuery(c, tagListQuery)
-    const p = prefix?.trim().toLocaleLowerCase().replace(/^#+/, '')
+    // Same normalisation as stored tags, so "Road T" finds "road-trip".
+    const normalised = prefix ? normalizeTag(prefix) : null
     const quoteCount = count(quotes.id)
     const rows = db
       .select({ name: tags.name, quoteCount })
@@ -65,7 +66,9 @@ export function tagRoutes(db: Db) {
         quotes,
         and(eq(quotes.id, quoteTags.quoteId), isNull(quotes.deletedAt)),
       )
-      .where(p ? like(tags.name, `${escapeLike(p)}%`) : undefined)
+      .where(
+        normalised ? like(tags.name, `${escapeLike(normalised)}%`) : undefined,
+      )
       .groupBy(tags.id)
       .orderBy(asc(tags.name))
       .all()

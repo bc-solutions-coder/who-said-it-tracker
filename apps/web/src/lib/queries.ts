@@ -3,6 +3,7 @@ import {
   queryOptions,
   useMutation,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query'
 import {
   meSchema,
@@ -78,17 +79,28 @@ export function useCreatePerson() {
   })
 }
 
+/**
+ * Quote changes ripple into people (quote counts) and tags (tag counts), so
+ * refresh all three. `quotesKey` narrows which quote queries are refetched.
+ */
+function invalidateQuoteViews(
+  qc: QueryClient,
+  quotesKey: readonly unknown[] = ['quotes'],
+) {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: quotesKey }),
+    qc.invalidateQueries({ queryKey: ['people'] }),
+    qc.invalidateQueries({ queryKey: ['tags'] }),
+  ])
+}
+
 export function useCreateQuote() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (input: CreateQuoteInput) =>
       api('/quotes', quoteSchema, { method: 'POST', json: input }),
     onSuccess: async () => {
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['quotes'] }),
-        qc.invalidateQueries({ queryKey: ['people'] }),
-        qc.invalidateQueries({ queryKey: ['tags'] }),
-      ])
+      await invalidateQuoteViews(qc)
     },
   })
 }
@@ -105,11 +117,7 @@ export function useUpdateQuote(id: string) {
       api(`/quotes/${id}`, quoteSchema, { method: 'PATCH', json: input }),
     onSuccess: async (quote) => {
       qc.setQueryData(quoteQuery(id).queryKey, quote)
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['quotes', 'list'] }),
-        qc.invalidateQueries({ queryKey: ['people'] }),
-        qc.invalidateQueries({ queryKey: ['tags'] }),
-      ])
+      await invalidateQuoteViews(qc, ['quotes', 'list'])
     },
   })
 }
@@ -120,11 +128,7 @@ export function useDeleteQuote(id: string) {
     mutationFn: () => api(`/quotes/${id}`, z.undefined(), { method: 'DELETE' }),
     onSuccess: async () => {
       qc.removeQueries({ queryKey: quoteQuery(id).queryKey })
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['quotes'] }),
-        qc.invalidateQueries({ queryKey: ['people'] }),
-        qc.invalidateQueries({ queryKey: ['tags'] }),
-      ])
+      await invalidateQuoteViews(qc)
     },
   })
 }
@@ -135,11 +139,7 @@ export function useRestoreQuote() {
     mutationFn: (id: string) =>
       api(`/quotes/${id}/restore`, quoteSchema, { method: 'POST' }),
     onSuccess: async () => {
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['quotes'] }),
-        qc.invalidateQueries({ queryKey: ['people'] }),
-        qc.invalidateQueries({ queryKey: ['tags'] }),
-      ])
+      await invalidateQuoteViews(qc)
     },
   })
 }

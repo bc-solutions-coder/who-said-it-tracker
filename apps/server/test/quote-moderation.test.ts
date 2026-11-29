@@ -171,7 +171,10 @@ describe('restoring quotes', () => {
     const res = await server.request(`/api/quotes/${quote.id}`, { as: admin })
 
     expect(res.status).toBe(200)
-    expect((await res.json()).deletedAt).not.toBeNull()
+    const opened = await res.json()
+    expect(opened.deletedAt).not.toBeNull()
+    // Deleted quotes are read-only until restored.
+    expect(opened.canEdit).toBe(false)
   })
 
   it('keeps the deleted list and restore admin-only', async () => {

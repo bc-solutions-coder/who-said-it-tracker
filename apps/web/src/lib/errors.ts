@@ -24,6 +24,8 @@ export function messageFor(error: unknown): string {
         return "You don't have permission to do that."
       case 'not_found':
         return 'That no longer exists.'
+      case 'unavailable':
+        return "The server isn't responding. Try again in a moment."
     }
   }
   if (error instanceof TypeError)

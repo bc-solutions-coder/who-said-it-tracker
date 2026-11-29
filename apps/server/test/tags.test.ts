@@ -90,6 +90,23 @@ describe('tags', () => {
     ])
   })
 
+  it('normalises the prefix the same way tags are stored', async () => {
+    const { server, steve } = await setup()
+    await server.createQuote({
+      personId: steve.id,
+      text: '1',
+      tags: ['road-trip', 'roadside'],
+    })
+
+    const res = await server.request(
+      `/api/tags?prefix=${encodeURIComponent('#Road T')}`,
+    )
+
+    expect((await res.json()).map((t: { name: string }) => t.name)).toEqual([
+      'road-trip',
+    ])
+  })
+
   it('filters the feed by tag', async () => {
     const { server, steve } = await setup()
     await server.createQuote({

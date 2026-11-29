@@ -13,7 +13,7 @@ import type { Db } from './db/client'
 import { people, quoteTags, quotes, tags, users } from './db/schema'
 import { ApiError, forbidden, notFound } from './http'
 import { newId, now } from './ids'
-import type { AppEnv, Viewer } from './identity'
+import { requireAdmin, type AppEnv, type Viewer } from './identity'
 import { reactionsForQuotes } from './reactions'
 import { matchesSearch } from './search'
 import { setQuoteTags, tagsForQuotes } from './tags'
@@ -67,7 +67,8 @@ function toQuote(
     createdBy: { id: row.creatorId, displayName: row.creatorName },
     tags: tagNames,
     reactions: reactionList,
-    canEdit: canEditQuote(viewer, row.creatorId),
+    // Deleted quotes are read-only until an admin restores them.
+    canEdit: !row.deletedAt && canEditQuote(viewer, row.creatorId),
   }
 }
 
@@ -121,10 +122,6 @@ function requireEditable(db: Db, viewer: Viewer, id: string) {
   const row = liveQuoteRow(db, id)
   if (!canEditQuote(viewer, row.createdBy)) throw forbidden()
   return row
-}
-
-function requireAdmin(viewer: Viewer) {
-  if (!viewer.isAdmin) throw forbidden()
 }
 
 function assertPersonExists(db: Db, personId: string) {

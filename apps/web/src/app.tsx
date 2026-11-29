@@ -14,6 +14,9 @@ export function createAppQueryClient(
 ) {
   return new QueryClient({
     defaultOptions: {
+      // Writes are never queued offline: a write either reaches the server now
+      // or fails visibly (TanStack's default would pause and replay it later).
+      mutations: { networkMode: 'always' },
       queries: {
         // Let requests reach the service worker even when offline, so its
         // cached API responses can answer.

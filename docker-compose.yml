@@ -13,6 +13,8 @@ services:
       NODE_ENV: production
       PORT: '3001'
       DATABASE_PATH: /data/who-said-it.db
+      # Blank out the dev-only fake user in case .env was copied from a dev setup.
+      DEV_FAKE_USER: ''
     volumes:
       - who-said-it-data:/data
     networks:

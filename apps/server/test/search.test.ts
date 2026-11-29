@@ -114,4 +114,11 @@ describe('searching quotes', () => {
 
     expect(texts(await search(server, 'q=%20%20'))).toEqual(['anything'])
   })
+
+  it('matches nothing when the search has no searchable words', async () => {
+    const { server, steve, q } = await setup()
+    await q(steve, 'anything')
+
+    expect(texts(await search(server, 'q=!!!'))).toEqual([])
+  })
 })

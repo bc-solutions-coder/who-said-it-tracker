@@ -146,4 +146,26 @@ describe('offline', () => {
 
     expect(app.getByRole('button', { name: /react with 😂/i })).toBeDisabled()
   })
+
+  it('never queues writes to replay later: they are attempted immediately', async () => {
+    const { server, quote } = await seed()
+    let attempted = false
+    const app = renderApp({
+      server,
+      path: `/quotes/${quote.id}`,
+      intercept: (req) => {
+        if (req.method !== 'DELETE') return undefined
+        attempted = true
+        return Promise.reject(new TypeError('Failed to fetch'))
+      },
+    })
+    const del = await app.findByRole('button', { name: 'Delete' })
+
+    act(() => onlineManager.setOnline(false))
+    await app.user.click(del)
+    await app.user.click(app.getByRole('button', { name: /yes, delete/i }))
+
+    expect(await app.findByRole('alert')).toHaveTextContent(/offline/i)
+    expect(attempted).toBe(true)
+  })
 })

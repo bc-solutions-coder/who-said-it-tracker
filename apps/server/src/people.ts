@@ -9,9 +9,9 @@ import {
 } from '@wsi/shared'
 import type { Db } from './db/client'
 import { people, quotes, users } from './db/schema'
-import { ApiError, forbidden, notFound } from './http'
+import { ApiError, notFound } from './http'
 import { newId, now } from './ids'
-import type { AppEnv, Viewer } from './identity'
+import { requireAdmin, type AppEnv } from './identity'
 import { parseBody } from './validate'
 
 function selectPeople(db: Db) {
@@ -62,10 +62,6 @@ function requirePerson(db: Db, id: string) {
   const row = db.select().from(people).where(eq(people.id, id)).get()
   if (!row) throw notFound()
   return row
-}
-
-function requireAdmin(viewer: Viewer) {
-  if (!viewer.isAdmin) throw forbidden()
 }
 
 /** 409 if another person (not `exceptId`) already has this normalised name. */

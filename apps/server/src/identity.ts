@@ -1,9 +1,8 @@
-import { eq } from 'drizzle-orm'
 import { createMiddleware } from 'hono/factory'
 import type { Config } from './config'
 import type { Db } from './db/client'
 import { users, type User } from './db/schema'
-import { unauthenticated } from './http'
+import { forbidden, unauthenticated } from './http'
 import { newId, now } from './ids'
 
 export interface Viewer {
@@ -60,6 +59,7 @@ export function identity(db: Db, config: Config) {
   })
 }
 
-export function findUser(db: Db, id: string) {
-  return db.select().from(users).where(eq(users.id, id)).get()
+/** 403 unless the viewer is an admin (listed in ADMIN_REMOTE_USERS). */
+export function requireAdmin(viewer: Viewer) {
+  if (!viewer.isAdmin) throw forbidden()
 }

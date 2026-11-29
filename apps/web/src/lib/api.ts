@@ -56,15 +56,19 @@ export async function api<T>(
     redirect: 'manual',
   })
 
+  if (res.status === 204) return undefined as T
   const isJson = res.headers.get('content-type')?.includes('application/json')
+  // A gateway/server error page (502 while the container restarts, say) is an
+  // outage, not Pangolin asking the user to sign in again.
+  if (!isJson && res.status >= 500) {
+    throw new ApiRequestError(res.status, 'unavailable')
+  }
   if (
     res.type === 'opaqueredirect' ||
-    res.redirected ||
     (res.status >= 300 && res.status < 400) ||
     res.status === 401 ||
     !isJson
   ) {
-    if (res.status === 204) return undefined as T
     for (const listener of sessionListeners) listener()
     throw new SessionExpiredError()
   }

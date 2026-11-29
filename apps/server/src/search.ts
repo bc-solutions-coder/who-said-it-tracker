@@ -15,9 +15,14 @@ export function toFtsQuery(input: string): string | null {
   return terms.length > 0 ? terms.join(' ') : null
 }
 
-/** A condition matching quotes whose text or context matches the search. */
+/**
+ * A condition matching quotes whose text or context matches the search.
+ * A blank search filters nothing; one with no searchable words (just
+ * punctuation) matches nothing, rather than silently showing everything.
+ */
 export function matchesSearch(input: string): SQL | undefined {
+  if (!input.trim()) return undefined
   const query = toFtsQuery(input)
-  if (!query) return undefined
+  if (!query) return sql`0`
   return sql`${quotes.id} IN (SELECT quote_id FROM quotes_fts WHERE quotes_fts MATCH ${query})`
 }
