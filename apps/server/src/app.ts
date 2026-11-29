@@ -6,6 +6,7 @@ import type { Db } from './db/client'
 import { users } from './db/schema'
 import { errorBody, forbidden, handleError } from './http'
 import { identity, type AppEnv } from './identity'
+import { jsonLogger, requestLog, type LogEnv, type Logger } from './log'
 import { peopleRoutes } from './people'
 import { quoteRoutes } from './quotes'
 import { reactionRoutes } from './reactions'
@@ -14,9 +15,10 @@ import { tagRoutes } from './tags'
 export interface AppDeps {
   db: Db
   config: Config
+  log?: Logger
 }
 
-export function createApp({ db, config }: AppDeps) {
+export function createApp({ db, config, log = jsonLogger }: AppDeps) {
   const api = new Hono<AppEnv>()
   api.use('*', identity(db, config))
 
@@ -46,8 +48,9 @@ export function createApp({ db, config }: AppDeps) {
   api.route('/quotes', reactionRoutes(db))
   api.route('/tags', tagRoutes(db))
 
-  const app = new Hono()
-  app.onError(handleError)
+  const app = new Hono<LogEnv>()
+  app.use('*', requestLog(log))
+  app.onError((err, c) => handleError(err, c, log))
   app.get('/health', (c) => c.json({ ok: true }))
   // The installed app's "sign in again" target. Pangolin handles the actual
   // sign-in before the request reaches us; we just bounce back. The service

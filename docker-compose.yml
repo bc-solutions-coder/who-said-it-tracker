@@ -1,0 +1,46 @@
+# Homelab deployment behind Pangolin. See docs/deployment.md.
+# No ports are published: the only way in is through the Newt tunnel, which
+# is what makes Pangolin's identity headers trustworthy.
+services:
+  who-said-it:
+    image: who-said-it:latest
+    build: .
+    container_name: who-said-it
+    restart: unless-stopped
+    env_file: .env
+    # Pinned here so a stray value in .env can't move the database off the volume.
+    environment:
+      NODE_ENV: production
+      PORT: '3001'
+      DATABASE_PATH: /data/who-said-it.db
+    volumes:
+      - who-said-it-data:/data
+    networks:
+      - newt
+    # Single replica only: SQLite is a single-writer database.
+    deploy:
+      replicas: 1
+    labels:
+      - pangolin.proxy-resources.who-said-it.name=Who Said It
+      - pangolin.proxy-resources.who-said-it.full-domain=${WSI_DOMAIN:?set WSI_DOMAIN in .env}
+      - pangolin.proxy-resources.who-said-it.protocol=http
+      - pangolin.proxy-resources.who-said-it.auth.sso-enabled=true
+      - pangolin.proxy-resources.who-said-it.targets[0].method=http
+      - pangolin.proxy-resources.who-said-it.targets[0].port=3001
+      # Optional — only if iOS "Add to Home Screen" fails to pick up the
+      # manifest/icons (see docs/deployment.md). Uncomment to let these
+      # static, non-sensitive files bypass SSO:
+      # - pangolin.proxy-resources.who-said-it.rules[0].action=allow
+      # - pangolin.proxy-resources.who-said-it.rules[0].match=path
+      # - pangolin.proxy-resources.who-said-it.rules[0].value=/manifest.webmanifest
+      # - pangolin.proxy-resources.who-said-it.rules[1].action=allow
+      # - pangolin.proxy-resources.who-said-it.rules[1].match=path
+      # - pangolin.proxy-resources.who-said-it.rules[1].value=/*.png
+
+volumes:
+  who-said-it-data:
+
+networks:
+  newt:
+    external: true
+    name: ${NEWT_NETWORK:-newt}

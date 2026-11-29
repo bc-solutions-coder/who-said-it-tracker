@@ -29,3 +29,27 @@ jobs:
           name: playwright-traces
           path: apps/web/test-results
           retention-days: 7
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: who-said-it:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Container starts, migrates and reports healthy
+        run: |
+          docker run -d --name wsi -e ADMIN_REMOTE_USERS=ci who-said-it:ci
+          for i in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' wsi)
+            [ "$status" = healthy ] && exit 0
+            sleep 2
+          done
+          docker logs wsi
+          exit 1

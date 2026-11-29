@@ -2,6 +2,7 @@ import type { CreateQuoteInput, Person, Quote } from '@wsi/shared'
 import { createApp } from './app'
 import type { Config } from './config'
 import { openDb } from './db/client'
+import type { LogEntry } from './log'
 
 export interface TestIdentity {
   user: string
@@ -34,9 +35,12 @@ export function identityHeaders(identity: TestIdentity | null) {
 /** The app over a fresh in-memory database, as Pangolin would see it. */
 export function createTestServer(config: Partial<Config> = {}) {
   const db = openDb(':memory:')
+  /** Everything the app logged, in order. */
+  const logs: LogEntry[] = []
   const app = createApp({
     db,
     config: { adminRemoteUsers: [], ...config },
+    log: (entry) => logs.push(entry),
   })
 
   function request(path: string, init: TestRequestInit = {}) {
@@ -81,7 +85,7 @@ export function createTestServer(config: Partial<Config> = {}) {
     )
   }
 
-  return { app, db, request, createPerson, createQuote }
+  return { app, db, logs, request, createPerson, createQuote }
 }
 
 export type TestServer = ReturnType<typeof createTestServer>
