@@ -69,6 +69,20 @@ describe('identity', () => {
     expect(member.isAdmin).toBe(false)
   })
 
+  it('matches admins regardless of letter case', async () => {
+    const server = createTestServer({
+      adminRemoteUsers: ['Bryan.Cordes@Example.com'],
+    })
+
+    const me = await (
+      await server.request('/api/me', {
+        as: { user: 'bryan.cordes@example.COM' },
+      })
+    ).json()
+
+    expect(me.isAdmin).toBe(true)
+  })
+
   it('serves the health check without identity', async () => {
     const server = createTestServer()
 

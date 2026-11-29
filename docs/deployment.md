@@ -45,7 +45,8 @@ request still goes through Pangolin SSO. The repository itself stays private.
 3. **Set the stack's environment variables:**
    - `QUOTABLE_DOMAIN`: the hostname Pangolin will serve, e.g.
      `quotes.example.com`. Required; the stack won't start without it.
-   - `ADMIN_REMOTE_USERS`: comma-separated `Remote-User` values for admins.
+   - `ADMIN_REMOTE_USERS`: comma-separated `Remote-User` values for admins
+     (usually their Pangolin email; letter case doesn't matter).
      If you don't know yours yet, leave it blank and see "Verify identity
      headers" below.
    - `NEWT_NETWORK`: only if your Newt network isn't called `newt`.

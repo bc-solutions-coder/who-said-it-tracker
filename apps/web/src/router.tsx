@@ -8,7 +8,7 @@ import {
 import { DeletedQuotesPage } from './routes/admin-deleted'
 import { EditQuotePage } from './routes/edit-quote'
 import { z } from 'zod'
-import { labelColorSchema } from '@quotable/shared'
+import { labelColorSchema, sortLabelColors } from '@quotable/shared'
 import { FeedPage } from './routes/feed'
 import { NewQuotePage } from './routes/new-quote'
 import { QuoteDetailPage } from './routes/quote-detail'
@@ -30,7 +30,22 @@ export const feedSearchSchema = z.object({
   q: optionalText,
   personId: optionalText,
   tag: optionalText,
-  label: labelColorSchema.optional().catch(undefined),
+  // A list of colours. Also accepts a hand-typed "red,blue"; unknown
+  // colours are dropped and an empty list means no label filter.
+  labels: z
+    .preprocess(
+      (v) => (typeof v === 'string' ? v.split(',') : v),
+      z.array(z.unknown()),
+    )
+    .transform((v) =>
+      v.flatMap((c) => {
+        const color = labelColorSchema.safeParse(c)
+        return color.success ? [color.data] : []
+      }),
+    )
+    .transform((v) => (v.length ? sortLabelColors(v) : undefined))
+    .optional()
+    .catch(undefined),
 })
 export type FeedSearch = z.infer<typeof feedSearchSchema>
 

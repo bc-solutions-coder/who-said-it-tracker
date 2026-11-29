@@ -79,7 +79,8 @@ export interface QuoteFilters {
   q?: string | undefined
   personId?: string | undefined
   tag?: string | undefined
-  label?: LabelColor | undefined
+  /** Matches quotes with any of these labels. */
+  labels?: LabelColor[] | undefined
 }
 
 export function quotesQuery(filters: QuoteFilters = {}) {
@@ -88,7 +89,10 @@ export function quotesQuery(filters: QuoteFilters = {}) {
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) => {
       const params = new URLSearchParams()
-      for (const [k, v] of Object.entries(filters)) if (v) params.set(k, v)
+      for (const [k, v] of Object.entries(filters)) {
+        const value = Array.isArray(v) ? v.join(',') : v
+        if (value) params.set(k, value)
+      }
       if (pageParam) params.set('cursor', pageParam)
       const qs = params.toString()
       return api(`/quotes${qs ? `?${qs}` : ''}`, quotePageSchema, { signal })

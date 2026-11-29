@@ -190,7 +190,12 @@ export const QUOTE_PAGE_MAX = 50
 export const quoteListQuery = z.object({
   cursor: z.string().optional(),
   tag: z.string().optional(),
-  label: labelColorSchema.optional(),
+  /** Comma-separated colours; matches quotes with any of them. */
+  labels: z
+    .string()
+    .transform((v) => v.split(',').filter(Boolean))
+    .pipe(z.array(labelColorSchema))
+    .optional(),
   q: z.string().max(200).optional(),
   personId: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(QUOTE_PAGE_MAX).default(20),

@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { BackToTop } from '../components/BackToTop'
+import { sortLabelColors } from '@quotable/shared'
 import { LabelFilter } from '../components/Labels'
 import { QuoteCard } from '../components/QuoteCard'
 import { Button, inputClass, Spinner } from '../components/ui'
@@ -97,7 +98,7 @@ export function FeedPage() {
     q: search.q,
     personId: search.personId,
     tag: search.tag,
-    label: search.label,
+    labels: search.labels,
   }
   const filtered = Object.values(filters).some(Boolean)
 
@@ -215,11 +216,14 @@ function FeedFilters() {
         </select>
       </div>
       <LabelFilter
-        value={search.label}
-        onChange={(label) =>
+        value={search.labels ?? []}
+        onChange={(labels) =>
           void navigate({
             to: '/',
-            search: (prev) => ({ ...prev, label }),
+            search: (prev) => ({
+              ...prev,
+              labels: labels.length ? sortLabelColors(labels) : undefined,
+            }),
             replace: true,
           })
         }

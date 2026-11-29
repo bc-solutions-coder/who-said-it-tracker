@@ -49,7 +49,7 @@ describe('colour labels', () => {
     ).toEqual(['Savage', 'Wholesome'])
   })
 
-  it('filters the feed by label and keeps it in the URL', async () => {
+  it('filters the feed by several labels and keeps them in the URL', async () => {
     const { server, steve } = await seed()
     await server.createQuote({ personId: steve.id, text: 'a', labels: ['red'] })
     await server.createQuote({
@@ -57,26 +57,40 @@ describe('colour labels', () => {
       text: 'b',
       labels: ['blue'],
     })
+    await server.createQuote({ personId: steve.id, text: 'c' })
     const app = renderApp({ server })
-    await waitFor(() => expect(app.queryAllByRole('article')).toHaveLength(2))
+    await waitFor(() => expect(app.queryAllByRole('article')).toHaveLength(3))
 
     const filter = app.getByRole('group', { name: /filter by label/i })
-    await app.user.click(
-      await within(filter).findByRole('button', { name: /savage/i }),
-    )
-
+    const savage = await within(filter).findByRole('button', {
+      name: /savage/i,
+    })
+    await app.user.click(savage)
     await waitFor(() => expect(articleTexts(app)).toEqual(['“a”']))
-    expect(app.router.state.location.search).toMatchObject({ label: 'red' })
+
+    await app.user.click(
+      within(filter).getByRole('button', { name: /wholesome/i }),
+    )
+    await waitFor(() => expect(articleTexts(app)).toEqual(['“b”', '“a”']))
+    expect(app.router.state.location.search).toMatchObject({
+      labels: ['red', 'blue'],
+    })
+    expect(savage).toHaveAttribute('aria-pressed', 'true')
+
+    // Tapping a selected label deselects it.
+    await app.user.click(savage)
+    await waitFor(() => expect(articleTexts(app)).toEqual(['“b”']))
 
     await app.user.click(within(filter).getByRole('button', { name: /all/i }))
-    await waitFor(() => expect(app.queryAllByRole('article')).toHaveLength(2))
+    await waitFor(() => expect(app.queryAllByRole('article')).toHaveLength(3))
+    expect(app.router.state.location.search).not.toHaveProperty('labels')
   })
 
   it('restores the label filter from the URL', async () => {
     const { server, steve } = await seed()
     await server.createQuote({ personId: steve.id, text: 'a', labels: ['red'] })
     await server.createQuote({ personId: steve.id, text: 'b' })
-    const app = renderApp({ server, path: '/?label=red' })
+    const app = renderApp({ server, path: '/?labels=red' })
 
     await waitFor(() => expect(articleTexts(app)).toEqual(['“a”']))
     const filter = app.getByRole('group', { name: /filter by label/i })
@@ -116,7 +130,9 @@ describe('colour labels', () => {
     await app.user.click(link)
 
     await waitFor(() =>
-      expect(app.router.state.location.search).toMatchObject({ label: 'red' }),
+      expect(app.router.state.location.search).toMatchObject({
+        labels: ['red'],
+      }),
     )
     expect(app.queryByRole('button', { name: /rename/i })).toBeNull()
   })

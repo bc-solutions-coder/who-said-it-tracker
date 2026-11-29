@@ -94,15 +94,20 @@ describe('labels', () => {
     })
     await server.createQuote({ personId: bob.id, text: 'c', labels: ['red'] })
 
-    const red = await (await server.request('/api/quotes?label=red')).json()
-    expect(red.items.map((q: { text: string }) => q.text)).toEqual(['c', 'a'])
+    const texts = async (qs: string) =>
+      (await (await server.request(`/api/quotes?${qs}`)).json()).items.map(
+        (q: { text: string }) => q.text,
+      )
 
-    const steveRed = await (
-      await server.request(`/api/quotes?label=red&personId=${steve.id}`)
-    ).json()
-    expect(steveRed.items.map((q: { text: string }) => q.text)).toEqual(['a'])
+    expect(await texts('labels=red')).toEqual(['c', 'a'])
+    // Several labels match quotes with any of them.
+    expect(await texts('labels=red,blue')).toEqual(['c', 'b', 'a'])
+    expect(await texts(`labels=red,blue&personId=${steve.id}`)).toEqual([
+      'b',
+      'a',
+    ])
 
-    const bad = await server.request('/api/quotes?label=teal')
+    const bad = await server.request('/api/quotes?labels=red,teal')
     expect(bad.status).toBe(400)
   })
 

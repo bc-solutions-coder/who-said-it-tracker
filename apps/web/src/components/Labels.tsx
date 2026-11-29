@@ -70,7 +70,7 @@ export function LabelChips({ labels }: { labels: LabelRef[] }) {
         <li key={label.color}>
           <Link
             to="/"
-            search={{ label: label.color }}
+            search={{ labels: [label.color] }}
             style={markerStyle(label.color)}
             className="marker kicker inline-block px-0.5 font-medium text-stone-800 hover:text-stone-950 dark:text-stone-200 dark:hover:text-stone-50"
           >
@@ -82,13 +82,16 @@ export function LabelChips({ labels }: { labels: LabelRef[] }) {
   )
 }
 
-/** The feed's row of label filters: "All" plus one per colour. */
+/**
+ * The feed's row of label filters: "All" plus one toggle per colour. Any
+ * number can be on; the feed shows quotes with any of them.
+ */
 export function LabelFilter({
   value,
   onChange,
 }: {
-  value: LabelColor | undefined
-  onChange: (color: LabelColor | undefined) => void
+  value: LabelColor[]
+  onChange: (colors: LabelColor[]) => void
 }) {
   const labels = useQuery(labelsQuery)
   const base =
@@ -106,20 +109,26 @@ export function LabelFilter({
     >
       <button
         type="button"
-        aria-pressed={value === undefined}
-        onClick={() => onChange(undefined)}
-        className={`${base} ${value === undefined ? active : idle}`}
+        aria-pressed={value.length === 0}
+        onClick={() => onChange([])}
+        className={`${base} ${value.length === 0 ? active : idle}`}
       >
         All
       </button>
       {labels.data?.map((label) => {
-        const on = value === label.color
+        const on = value.includes(label.color)
         return (
           <button
             key={label.color}
             type="button"
             aria-pressed={on}
-            onClick={() => onChange(on ? undefined : label.color)}
+            onClick={() =>
+              onChange(
+                on
+                  ? value.filter((c) => c !== label.color)
+                  : [...value, label.color],
+              )
+            }
             style={markerStyle(label.color)}
             className={`${base} ${on ? active : idle}`}
           >

@@ -1,4 +1,13 @@
-import { and, desc, eq, exists, isNotNull, isNull, lt } from 'drizzle-orm'
+import {
+  and,
+  desc,
+  eq,
+  exists,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+} from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { Hono } from 'hono'
 import {
@@ -160,13 +169,17 @@ function hasTag(db: Db, name: string) {
   )
 }
 
-function hasLabel(db: Db, color: string) {
+/** The quote has at least one of `colors`. */
+function hasAnyLabel(db: Db, colors: string[]) {
   return exists(
     db
       .select({ one: quoteLabels.quoteId })
       .from(quoteLabels)
       .where(
-        and(eq(quoteLabels.quoteId, quotes.id), eq(quoteLabels.color, color)),
+        and(
+          eq(quoteLabels.quoteId, quotes.id),
+          inArray(quoteLabels.color, colors),
+        ),
       ),
   )
 }
@@ -175,7 +188,7 @@ export function quoteRoutes(db: Db) {
   const r = new Hono<AppEnv>()
 
   r.get('/', (c) => {
-    const { cursor, limit, tag, label, q, personId } = parseQuery(
+    const { cursor, limit, tag, labels, q, personId } = parseQuery(
       c,
       quoteListQuery,
     )
@@ -186,7 +199,7 @@ export function quoteRoutes(db: Db) {
           isNull(quotes.deletedAt),
           cursor ? lt(quotes.id, cursor) : undefined,
           tagName === undefined ? undefined : hasTag(db, tagName),
-          label ? hasLabel(db, label) : undefined,
+          labels?.length ? hasAnyLabel(db, labels) : undefined,
           personId ? eq(quotes.personId, personId) : undefined,
           q ? matchesSearch(q) : undefined,
         ),

@@ -53,7 +53,10 @@ export function identity(db: Db, config: Config) {
 
     c.set('viewer', {
       user,
-      isAdmin: config.adminRemoteUsers.includes(remoteUser),
+      // Case-insensitive: Remote-User is usually an email address.
+      isAdmin: config.adminRemoteUsers.some(
+        (admin) => admin.toLowerCase() === remoteUser.toLowerCase(),
+      ),
     })
     await next()
   })

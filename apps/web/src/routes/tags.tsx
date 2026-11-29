@@ -87,7 +87,7 @@ function LabelsSection() {
                 <>
                   <Link
                     to="/"
-                    search={{ label: label.color }}
+                    search={{ labels: [label.color] }}
                     className="flex min-w-0 flex-1 items-baseline gap-2 py-2"
                   >
                     <span className="marker truncate text-lg font-semibold">
