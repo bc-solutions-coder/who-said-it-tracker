@@ -20,27 +20,17 @@ send `Remote-User: <admin>` and act as that user.
 Requests with no `Remote-User` get `401`. That is a fallback, not a defence
 against forged headers.
 
-## How the image gets built
-
-Every push to `main` runs CI. Once formatting, lint, types, unit tests,
-Playwright and the container smoke test pass, the `publish` job pushes the
-image to GitHub's container registry for both `linux/amd64` and
-`linux/arm64`:
-
-- `ghcr.io/bc-solutions-coder/quotable:latest`
-- `ghcr.io/bc-solutions-coder/quotable:sha-<commit>` (to pin or roll back)
-
-The repository is private, so the image is private too. The homelab needs a
-token to pull it (step 1 below).
-
 ## First deploy (Dockhand)
 
-1. **Registry access.** On GitHub, create a classic personal access token
-   with only the `read:packages` scope. In Dockhand, add a registry:
-   `ghcr.io`, your GitHub username and that token.
-2. **Create the stack.** Either point a git-backed stack at this repo (compose
-   path `docker-compose.yml`, branch `main`), or paste
-   `docker-compose.yml` into a new stack.
+The stack builds the image itself from the repo, so Dockhand needs access to
+the repo but no container registry.
+
+1. **Repo access.** The repo is private. In Dockhand, add a git credential:
+   your GitHub username and a classic personal access token with only the
+   `repo` scope.
+2. **Create a git-backed stack** pointing at
+   `https://github.com/bc-solutions-coder/who-said-it-tracker.git`, branch
+   `main`, compose file `docker-compose.yml`.
 3. **Set the stack's environment variables:**
    - `QUOTABLE_DOMAIN`: the hostname Pangolin will serve, e.g.
      `quotes.example.com`. Required; the stack won't start without it.
@@ -48,24 +38,30 @@ token to pull it (step 1 below).
      If you don't know yours yet, leave it blank and see "Verify identity
      headers" below.
    - `NEWT_NETWORK`: only if your Newt network isn't called `newt`.
-   - `QUOTABLE_TAG`: optional, e.g. `sha-1a2b3c4` to pin a version. Defaults
-     to `latest`.
-4. **Deploy.** It should reach `healthy` within a few seconds. The logs show
-   one JSON line per request.
+4. **Deploy.** The first build takes a few minutes; later ones reuse the
+   build cache. The container should then reach `healthy` within seconds.
 
-Dockhand needs nothing else: there is no `.env` file to copy, and only the
-variables above reach the container.
+There is no `.env` file to copy, and only the variables above reach the
+container.
 
 The Pangolin labels create the resource with SSO enabled, pointing at port
-3001 on the container. Newt reads those labels through the
-Docker socket, so it must run on the same host with socket access enabled.
+3001 on the container. Newt reads those labels through the Docker socket, so
+it must run on the same host with socket access enabled.
 
 ### Without Dockhand
 
-The same file works with plain compose. On the host, put
-`docker-compose.yml` in a folder, create a `.env` next to it with the
-variables above, run `docker login ghcr.io` once with the token, then
-`docker compose up -d`.
+On the host: `git clone` the repo, create a `.env` next to
+`docker-compose.yml` with the variables above, then `docker compose up -d`.
+
+### Prebuilt image (optional)
+
+CI also publishes the image to `ghcr.io/bc-solutions-coder/quotable`
+(`latest` and `sha-<commit>`, amd64 and arm64) after every passing push to
+`main`. To use it instead of building on the host, replace the `image`,
+`build` and `pull_policy` lines with
+`image: ghcr.io/bc-solutions-coder/quotable:latest` and
+`pull_policy: always`. The package is private, so the host needs to log in
+to `ghcr.io` with a classic token that has `read:packages`.
 
 ## Verify identity headers (do this once)
 
@@ -117,11 +113,11 @@ needs only `Remote-User`; email and name are nice to have.
   echoed in the response.
 - **Health:** `GET /health` returns `{"ok":true}`; the Docker healthcheck
   uses it.
-- **Updates:** push to `main` and wait for CI's `publish` job, then redeploy
-  the stack in Dockhand (or `docker compose up -d`). The stack uses
-  `pull_policy: always`, so a redeploy always fetches the newest image.
+- **Updates:** push to `main`, then redeploy the stack in Dockhand (or
+  `git pull && docker compose up -d`). It rebuilds from the latest code on
+  every deploy.
   Installed apps show "A new version is available — Refresh" within an hour,
   or on next launch.
-- **Rollback:** set `QUOTABLE_TAG` to an earlier `sha-…` tag and redeploy.
-  Migrations only move forward, so roll back only to a version from after
-  the last schema change.
+- **Rollback:** revert the commit on `main` and redeploy. Migrations only
+  move forward, so roll back only to a version from after the last schema
+  change.
