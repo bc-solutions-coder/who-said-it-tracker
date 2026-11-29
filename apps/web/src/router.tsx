@@ -11,6 +11,7 @@ import { FeedPage } from './routes/feed'
 import { NewQuotePage } from './routes/new-quote'
 import { QuoteDetailPage } from './routes/quote-detail'
 import { RootLayout } from './routes/root'
+import { TagPage, TagsPage } from './routes/tags'
 
 export interface RouterContext {
   queryClient: QueryClient
@@ -50,7 +51,21 @@ const deletedQuotesRoute = createRoute({
   component: DeletedQuotesPage,
 })
 
+const tagsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/tags',
+  component: TagsPage,
+})
+
+const tagRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/tags/$tag',
+  component: TagPage,
+})
+
 const routeTree = rootRoute.addChildren([
+  tagsRoute,
+  tagRoute,
   feedRoute,
   newQuoteRoute,
   quoteRoute,

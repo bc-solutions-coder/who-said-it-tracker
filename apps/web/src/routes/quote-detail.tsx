@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import { QuoteActions } from '../components/QuoteActions'
+import { TagLinks } from '../components/TagList'
 import { Button, Spinner } from '../components/ui'
 import { ApiRequestError } from '../lib/api'
 import { messageFor } from '../lib/errors'
@@ -64,6 +65,7 @@ export function QuoteDetailPage() {
           <p className="whitespace-pre-line">{q.context}</p>
         </section>
       )}
+      <TagLinks tags={q.tags} />
       <p className="text-sm text-stone-500">
         Added by {q.createdBy.displayName} ·{' '}
         <time dateTime={q.createdAt}>{formatAgo(q.createdAt)}</time>

@@ -9,6 +9,7 @@ export function toQuoteInput(values: QuoteFormValues) {
     text: values.text,
     context: values.context || null,
     saidAt: values.saidAt || null,
+    tags: values.tags,
   }
 }
 

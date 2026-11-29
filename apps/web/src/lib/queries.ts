@@ -7,6 +7,7 @@ import {
 import {
   meSchema,
   personSchema,
+  tagSchema,
   quotePageSchema,
   quoteSchema,
   type CreatePersonInput,
@@ -26,6 +27,17 @@ export const peopleQuery = queryOptions({
   queryKey: ['people'],
   queryFn: ({ signal }) => api('/people', z.array(personSchema), { signal }),
 })
+
+export const tagsQuery = (prefix = '') =>
+  queryOptions({
+    queryKey: ['tags', prefix],
+    queryFn: ({ signal }) =>
+      api(
+        `/tags${prefix ? `?prefix=${encodeURIComponent(prefix)}` : ''}`,
+        z.array(tagSchema),
+        { signal },
+      ),
+  })
 
 export interface QuoteFilters {
   q?: string | undefined
@@ -72,6 +84,7 @@ export function useCreateQuote() {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['quotes'] }),
         qc.invalidateQueries({ queryKey: ['people'] }),
+        qc.invalidateQueries({ queryKey: ['tags'] }),
       ])
     },
   })
@@ -92,6 +105,7 @@ export function useUpdateQuote(id: string) {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['quotes', 'list'] }),
         qc.invalidateQueries({ queryKey: ['people'] }),
+        qc.invalidateQueries({ queryKey: ['tags'] }),
       ])
     },
   })
@@ -106,6 +120,7 @@ export function useDeleteQuote(id: string) {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['quotes'] }),
         qc.invalidateQueries({ queryKey: ['people'] }),
+        qc.invalidateQueries({ queryKey: ['tags'] }),
       ])
     },
   })
@@ -120,6 +135,7 @@ export function useRestoreQuote() {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['quotes'] }),
         qc.invalidateQueries({ queryKey: ['people'] }),
+        qc.invalidateQueries({ queryKey: ['tags'] }),
       ])
     },
   })

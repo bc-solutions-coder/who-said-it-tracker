@@ -1,4 +1,4 @@
-import { index, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { index, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
@@ -42,3 +42,24 @@ export const quotes = sqliteTable(
   (t) => [index('quotes_person_idx').on(t.personId)],
 )
 export type QuoteRow = typeof quotes.$inferSelect
+
+export const tags = sqliteTable('tags', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull().unique(),
+})
+
+export const quoteTags = sqliteTable(
+  'quote_tags',
+  {
+    quoteId: text('quote_id')
+      .notNull()
+      .references(() => quotes.id),
+    tagId: text('tag_id')
+      .notNull()
+      .references(() => tags.id),
+  },
+  (t) => [
+    primaryKey({ columns: [t.quoteId, t.tagId] }),
+    index('quote_tags_tag_idx').on(t.tagId),
+  ],
+)

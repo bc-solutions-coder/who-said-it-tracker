@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { collapseWhitespace } from './normalize'
+import { normalizeTags, TAGS_PER_QUOTE_MAX } from './tags'
 
 export const apiErrorSchema = z.object({
   error: z.string(),
@@ -85,12 +86,25 @@ export const quoteFieldsInput = z.object({
   saidAt: isoDateSchema.nullish().transform((v) => v ?? null),
 })
 
-export const createQuoteInput = quoteFieldsInput.extend({
+export const tagsInput = z
+  .array(z.string())
+  .transform(normalizeTags)
+  .refine((tags) => tags.length <= TAGS_PER_QUOTE_MAX, {
+    message: `At most ${TAGS_PER_QUOTE_MAX} tags`,
+  })
+
+const quoteInputFields = quoteFieldsInput.extend({
   personId: z.string().min(1, 'Pick who said it'),
+  tags: tagsInput,
+})
+
+export const createQuoteInput = quoteInputFields.extend({
+  tags: tagsInput.default([]),
 })
 export type CreateQuoteInput = z.input<typeof createQuoteInput>
 
-export const updateQuoteInput = createQuoteInput.partial()
+/** Omitted fields are left unchanged; `tags` replaces the whole set. */
+export const updateQuoteInput = quoteInputFields.partial()
 export type UpdateQuoteInput = z.input<typeof updateQuoteInput>
 
 export const quoteSchema = z.object({
@@ -103,9 +117,15 @@ export const quoteSchema = z.object({
   deletedAt: z.string().nullable(),
   person: personRefSchema,
   createdBy: userRefSchema,
+  tags: z.array(z.string()),
   canEdit: z.boolean(),
 })
 export type Quote = z.infer<typeof quoteSchema>
+
+export const tagSchema = z.object({ name: z.string(), quoteCount: z.number() })
+export type Tag = z.infer<typeof tagSchema>
+
+export const tagListQuery = z.object({ prefix: z.string().optional() })
 
 export const quotePageSchema = z.object({
   items: z.array(quoteSchema),
@@ -117,5 +137,6 @@ export const QUOTE_PAGE_MAX = 50
 
 export const quoteListQuery = z.object({
   cursor: z.string().optional(),
+  tag: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(QUOTE_PAGE_MAX).default(20),
 })

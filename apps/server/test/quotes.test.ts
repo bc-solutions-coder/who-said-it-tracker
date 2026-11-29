@@ -26,6 +26,7 @@ describe('adding quotes', () => {
       createdAt: expect.any(String),
       updatedAt: expect.any(String),
       deletedAt: null,
+      tags: [],
       person: { id: steve.id, name: 'Steve' },
       createdBy: { id: expect.any(String), displayName: 'Alice' },
       canEdit: true,

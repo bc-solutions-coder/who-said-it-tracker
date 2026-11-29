@@ -6,6 +6,7 @@ import { errorBody, handleError } from './http'
 import { identity, type AppEnv } from './identity'
 import { peopleRoutes } from './people'
 import { quoteRoutes } from './quotes'
+import { tagRoutes } from './tags'
 
 export interface AppDeps {
   db: Db
@@ -28,6 +29,7 @@ export function createApp({ db, config }: AppDeps) {
 
   api.route('/people', peopleRoutes(db))
   api.route('/quotes', quoteRoutes(db))
+  api.route('/tags', tagRoutes(db))
 
   const app = new Hono()
   app.onError(handleError)

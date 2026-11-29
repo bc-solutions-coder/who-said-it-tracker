@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { Quote } from '@wsi/shared'
 import { formatAgo } from '../lib/format'
+import { TagLinks } from './TagList'
 
 export function QuoteCard({ quote }: { quote: Quote }) {
   return (
@@ -21,6 +22,11 @@ export function QuoteCard({ quote }: { quote: Quote }) {
         <span aria-hidden>·</span>
         <time dateTime={quote.createdAt}>{formatAgo(quote.createdAt)}</time>
       </div>
+      {quote.tags.length > 0 && (
+        <div className="mt-3">
+          <TagLinks tags={quote.tags} />
+        </div>
+      )}
     </article>
   )
 }

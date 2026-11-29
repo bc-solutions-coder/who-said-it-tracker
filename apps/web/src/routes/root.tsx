@@ -29,11 +29,30 @@ export function RootLayout() {
             </Link>
           </div>
         </div>
-        {me.data?.isAdmin && (
-          <nav
-            aria-label="Admin"
-            className="mx-auto flex max-w-2xl gap-4 px-4 pb-2 text-sm"
+        <nav
+          aria-label="Main"
+          className="mx-auto flex max-w-2xl gap-4 px-4 pb-2 text-sm"
+        >
+          <Link
+            to="/"
+            className="text-stone-500 hover:text-stone-900 dark:hover:text-stone-100"
+            activeProps={{
+              className: 'font-semibold text-stone-900 dark:text-stone-100',
+            }}
+            activeOptions={{ exact: true }}
           >
+            Feed
+          </Link>
+          <Link
+            to="/tags"
+            className="text-stone-500 hover:text-stone-900 dark:hover:text-stone-100"
+            activeProps={{
+              className: 'font-semibold text-stone-900 dark:text-stone-100',
+            }}
+          >
+            Tags
+          </Link>
+          {me.data?.isAdmin && (
             <Link
               to="/admin/deleted"
               className="text-stone-500 hover:text-stone-900 dark:hover:text-stone-100"
@@ -41,8 +60,8 @@ export function RootLayout() {
             >
               Deleted quotes
             </Link>
-          </nav>
-        )}
+          )}
+        </nav>
       </header>
       <main className="mx-auto max-w-2xl px-4 py-4 pb-24">
         <Outlet />

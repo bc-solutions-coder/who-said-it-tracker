@@ -1,18 +1,20 @@
-import { and, desc, eq, isNotNull, isNull, lt } from 'drizzle-orm'
+import { and, desc, eq, exists, isNotNull, isNull, lt } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { Hono } from 'hono'
 import {
   createQuoteInput,
+  normalizeTag,
   quoteListQuery,
   updateQuoteInput,
   type Quote,
   type QuotePage,
 } from '@wsi/shared'
 import type { Db } from './db/client'
-import { people, quotes, users } from './db/schema'
+import { people, quoteTags, quotes, tags, users } from './db/schema'
 import { ApiError, forbidden, notFound } from './http'
 import { newId, now } from './ids'
 import type { AppEnv, Viewer } from './identity'
+import { setQuoteTags, tagsForQuotes } from './tags'
 import { parseBody, parseQuery } from './validate'
 
 const creator = alias(users, 'creator')
@@ -45,7 +47,11 @@ type QuoteSelection = Awaited<
   ReturnType<ReturnType<typeof selectQuotes>['all']>
 >[number]
 
-function toQuote(row: QuoteSelection, viewer: Viewer): Quote {
+function toQuote(
+  row: QuoteSelection,
+  viewer: Viewer,
+  tagNames: string[] = [],
+): Quote {
   return {
     id: row.id,
     text: row.text,
@@ -56,8 +62,18 @@ function toQuote(row: QuoteSelection, viewer: Viewer): Quote {
     deletedAt: row.deletedAt,
     person: { id: row.personId, name: row.personName },
     createdBy: { id: row.creatorId, displayName: row.creatorName },
+    tags: tagNames,
     canEdit: canEditQuote(viewer, row.creatorId),
   }
+}
+
+/** Convert rows to API quotes, loading all their tags in one query. */
+export function toQuotes(db: Db, rows: QuoteSelection[], viewer: Viewer) {
+  const tagMap = tagsForQuotes(
+    db,
+    rows.map((r) => r.id),
+  )
+  return rows.map((row) => toQuote(row, viewer, tagMap.get(row.id)))
 }
 
 /** A quote the viewer may see: deleted quotes are visible to admins only. */
@@ -70,7 +86,7 @@ export function findQuote(db: Db, viewer: Viewer, id: string) {
       ),
     )
     .get()
-  return row ? toQuote(row, viewer) : undefined
+  return row ? toQuotes(db, [row], viewer)[0] : undefined
 }
 
 /** The live (not deleted) quote row, or 404. */
@@ -103,16 +119,28 @@ function assertPersonExists(db: Db, personId: string) {
   if (!person) throw new ApiError(400, 'unknown_person')
 }
 
+function hasTag(db: Db, name: string) {
+  return exists(
+    db
+      .select({ one: quoteTags.quoteId })
+      .from(quoteTags)
+      .innerJoin(tags, eq(tags.id, quoteTags.tagId))
+      .where(and(eq(quoteTags.quoteId, quotes.id), eq(tags.name, name))),
+  )
+}
+
 export function quoteRoutes(db: Db) {
   const r = new Hono<AppEnv>()
 
   r.get('/', (c) => {
-    const { cursor, limit } = parseQuery(c, quoteListQuery)
+    const { cursor, limit, tag } = parseQuery(c, quoteListQuery)
+    const tagName = tag === undefined ? undefined : (normalizeTag(tag) ?? '')
     const rows = selectQuotes(db)
       .where(
         and(
           isNull(quotes.deletedAt),
           cursor ? lt(quotes.id, cursor) : undefined,
+          tagName === undefined ? undefined : hasTag(db, tagName),
         ),
       )
       // ids are time-sortable, so id order is creation order
@@ -122,7 +150,7 @@ export function quoteRoutes(db: Db) {
     const viewer = c.get('viewer')
     const page = rows.slice(0, limit)
     return c.json<QuotePage>({
-      items: page.map((row) => toQuote(row, viewer)),
+      items: toQuotes(db, page, viewer),
       nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
     })
   })
@@ -135,7 +163,7 @@ export function quoteRoutes(db: Db) {
       .orderBy(desc(quotes.deletedAt))
       .all()
     return c.json<QuotePage>({
-      items: rows.map((row) => toQuote(row, viewer)),
+      items: toQuotes(db, rows, viewer),
       nextCursor: null,
     })
   })
@@ -153,18 +181,21 @@ export function quoteRoutes(db: Db) {
     const viewer = c.get('viewer')
     const id = newId()
     const timestamp = now()
-    db.insert(quotes)
-      .values({
-        id,
-        personId: input.personId,
-        text: input.text,
-        context: input.context,
-        saidAt: input.saidAt,
-        createdBy: viewer.user.id,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-      })
-      .run()
+    db.transaction((tx) => {
+      tx.insert(quotes)
+        .values({
+          id,
+          personId: input.personId,
+          text: input.text,
+          context: input.context,
+          saidAt: input.saidAt,
+          createdBy: viewer.user.id,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        })
+        .run()
+      setQuoteTags(tx, id, input.tags)
+    })
     return c.json(findQuote(db, viewer, id), 201)
   })
 
@@ -174,16 +205,19 @@ export function quoteRoutes(db: Db) {
     const input = await parseBody(c, updateQuoteInput)
     if (input.personId !== undefined) assertPersonExists(db, input.personId)
 
-    db.update(quotes)
-      .set({
-        personId: input.personId,
-        text: input.text,
-        context: input.context,
-        saidAt: input.saidAt,
-        updatedAt: now(),
-      })
-      .where(eq(quotes.id, id))
-      .run()
+    db.transaction((tx) => {
+      tx.update(quotes)
+        .set({
+          personId: input.personId,
+          text: input.text,
+          context: input.context,
+          saidAt: input.saidAt,
+          updatedAt: now(),
+        })
+        .where(eq(quotes.id, id))
+        .run()
+      if (input.tags !== undefined) setQuoteTags(tx, id, input.tags)
+    })
     return c.json(findQuote(db, viewer, id))
   })
 

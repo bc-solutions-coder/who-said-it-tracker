@@ -2,6 +2,7 @@ import { QUOTE_CONTEXT_MAX, QUOTE_TEXT_MAX, type PersonRef } from '@wsi/shared'
 import { useId, useState, type FormEvent } from 'react'
 import type { FieldErrors } from '../lib/errors'
 import { PersonPicker } from './PersonPicker'
+import { TagInput } from './TagInput'
 import { Button, FieldError, inputClass } from './ui'
 
 export interface QuoteFormValues {
@@ -9,6 +10,7 @@ export interface QuoteFormValues {
   text: string
   context: string
   saidAt: string
+  tags: string[]
 }
 
 export const emptyQuoteForm: QuoteFormValues = {
@@ -16,6 +18,7 @@ export const emptyQuoteForm: QuoteFormValues = {
   text: '',
   context: '',
   saidAt: '',
+  tags: [],
 }
 
 export function QuoteForm(props: {
@@ -109,6 +112,12 @@ export function QuoteForm(props: {
         />
         <FieldError id={`${id}-said-error`}>{errors.saidAt}</FieldError>
       </div>
+
+      <TagInput
+        value={values.tags}
+        onChange={(tags) => update({ tags })}
+        error={errors.tags}
+      />
 
       {props.formError && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
