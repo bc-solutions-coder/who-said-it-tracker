@@ -37,6 +37,7 @@ export function EditQuotePage() {
           context: q.context ?? '',
           saidAt: q.saidAt ?? '',
           tags: q.tags,
+          labels: q.labels.map((l) => l.color),
         }}
         submitLabel="Save changes"
         submitting={update.isPending}

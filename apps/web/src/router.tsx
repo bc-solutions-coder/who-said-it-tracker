@@ -8,6 +8,7 @@ import {
 import { DeletedQuotesPage } from './routes/admin-deleted'
 import { EditQuotePage } from './routes/edit-quote'
 import { z } from 'zod'
+import { labelColorSchema } from '@quotable/shared'
 import { FeedPage } from './routes/feed'
 import { NewQuotePage } from './routes/new-quote'
 import { QuoteDetailPage } from './routes/quote-detail'
@@ -29,6 +30,7 @@ export const feedSearchSchema = z.object({
   q: optionalText,
   personId: optionalText,
   tag: optionalText,
+  label: labelColorSchema.optional().catch(undefined),
 })
 export type FeedSearch = z.infer<typeof feedSearchSchema>
 

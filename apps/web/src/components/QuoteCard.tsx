@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { Quote } from '@quotable/shared'
 import { formatAgo } from '../lib/format'
+import { LabelChips } from './Labels'
 import { ReactionBar } from './ReactionBar'
 import { TagLinks } from './TagList'
 
@@ -38,6 +39,11 @@ export function QuoteCard({ quote }: { quote: Quote }) {
           {formatAgo(quote.createdAt)}
         </time>
       </div>
+      {quote.labels.length > 0 && (
+        <div className="mt-3">
+          <LabelChips labels={quote.labels} />
+        </div>
+      )}
       {quote.tags.length > 0 && (
         <div className="mt-3">
           <TagLinks tags={quote.tags} />

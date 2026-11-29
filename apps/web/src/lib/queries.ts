@@ -6,6 +6,9 @@ import {
   type QueryClient,
 } from '@tanstack/react-query'
 import {
+  DEFAULT_LABEL_NAMES,
+  LABEL_COLORS,
+  labelSchema,
   meSchema,
   personSchema,
   tagSchema,
@@ -16,6 +19,8 @@ import {
   quoteSchema,
   type CreatePersonInput,
   type CreateQuoteInput,
+  type LabelColor,
+  type UpdateLabelInput,
   type UpdateQuoteInput,
 } from '@quotable/shared'
 import { z } from 'zod'
@@ -43,10 +48,38 @@ export const tagsQuery = (prefix = '') =>
       ),
   })
 
+export const labelsQuery = queryOptions({
+  queryKey: ['labels'],
+  queryFn: ({ signal }) => api('/labels', z.array(labelSchema), { signal }),
+  // Show the default names until the group's real ones arrive.
+  placeholderData: LABEL_COLORS.map((color) => ({
+    color,
+    name: DEFAULT_LABEL_NAMES[color],
+    quoteCount: 0,
+  })),
+})
+
+export function useRenameLabel() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      color,
+      ...input
+    }: UpdateLabelInput & { color: LabelColor }) =>
+      api(`/labels/${color}`, labelSchema, { method: 'PATCH', json: input }),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ['labels'] }),
+        qc.invalidateQueries({ queryKey: ['quotes'] }),
+      ]),
+  })
+}
+
 export interface QuoteFilters {
   q?: string | undefined
   personId?: string | undefined
   tag?: string | undefined
+  label?: LabelColor | undefined
 }
 
 export function quotesQuery(filters: QuoteFilters = {}) {
@@ -80,8 +113,8 @@ export function useCreatePerson() {
 }
 
 /**
- * Quote changes ripple into people (quote counts) and tags (tag counts), so
- * refresh all three. `quotesKey` narrows which quote queries are refetched.
+ * Quote changes ripple into people, tags and labels (their quote counts), so
+ * refresh them all. `quotesKey` narrows which quote queries are refetched.
  */
 function invalidateQuoteViews(
   qc: QueryClient,
@@ -91,6 +124,7 @@ function invalidateQuoteViews(
     qc.invalidateQueries({ queryKey: quotesKey }),
     qc.invalidateQueries({ queryKey: ['people'] }),
     qc.invalidateQueries({ queryKey: ['tags'] }),
+    qc.invalidateQueries({ queryKey: ['labels'] }),
   ])
 }
 

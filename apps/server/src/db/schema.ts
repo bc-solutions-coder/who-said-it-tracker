@@ -64,6 +64,26 @@ export const quoteTags = sqliteTable(
   ],
 )
 
+/** Custom names for colour labels; a colour without a row uses its default name. */
+export const labels = sqliteTable('labels', {
+  color: text('color').primaryKey(),
+  name: text('name').notNull(),
+})
+
+export const quoteLabels = sqliteTable(
+  'quote_labels',
+  {
+    quoteId: text('quote_id')
+      .notNull()
+      .references(() => quotes.id),
+    color: text('color').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.quoteId, t.color] }),
+    index('quote_labels_color_idx').on(t.color),
+  ],
+)
+
 export const reactions = sqliteTable(
   'reactions',
   {

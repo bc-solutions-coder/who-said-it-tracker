@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import { QuoteActions } from '../components/QuoteActions'
 import { ReactionBar, Reactors } from '../components/ReactionBar'
+import { LabelChips } from '../components/Labels'
 import { TagLinks } from '../components/TagList'
 import { Button, Spinner } from '../components/ui'
 import { ApiRequestError } from '../lib/api'
@@ -87,6 +88,7 @@ export function QuoteDetailPage() {
           </p>
         </section>
       )}
+      <LabelChips labels={q.labels} />
       <TagLinks tags={q.tags} />
       <ReactionBar quote={q} />
       <Reactors quote={q} />

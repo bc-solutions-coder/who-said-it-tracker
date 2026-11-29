@@ -1,10 +1,12 @@
 import {
   QUOTE_CONTEXT_MAX,
   QUOTE_TEXT_MAX,
+  type LabelColor,
   type PersonRef,
 } from '@quotable/shared'
 import { useId, useState, type FormEvent } from 'react'
 import type { FieldErrors } from '../lib/errors'
+import { LabelPicker } from './Labels'
 import { PersonPicker } from './PersonPicker'
 import { TagInput } from './TagInput'
 import { Button, FieldError, inputClass } from './ui'
@@ -15,6 +17,7 @@ export interface QuoteFormValues {
   context: string
   saidAt: string
   tags: string[]
+  labels: LabelColor[]
 }
 
 export const emptyQuoteForm: QuoteFormValues = {
@@ -23,6 +26,7 @@ export const emptyQuoteForm: QuoteFormValues = {
   context: '',
   saidAt: '',
   tags: [],
+  labels: [],
 }
 
 export function QuoteForm(props: {
@@ -116,6 +120,11 @@ export function QuoteForm(props: {
         />
         <FieldError id={`${id}-said-error`}>{errors.saidAt}</FieldError>
       </div>
+
+      <LabelPicker
+        value={values.labels}
+        onChange={(labels) => update({ labels })}
+      />
 
       <TagInput
         value={values.tags}

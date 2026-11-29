@@ -1,4 +1,10 @@
 import { z } from 'zod'
+import {
+  LABEL_COLORS,
+  LABEL_NAME_MAX,
+  labelColorSchema,
+  sortLabelColors,
+} from './labels'
 import { collapseWhitespace } from './normalize'
 import { reactionSummarySchema } from './reactions'
 import { normalizeTags, TAGS_PER_QUOTE_MAX } from './tags'
@@ -104,19 +110,32 @@ export const tagsInput = z
     message: `At most ${TAGS_PER_QUOTE_MAX} tags`,
   })
 
+export const labelsInput = z
+  .array(labelColorSchema, { error: 'Unknown label colour' })
+  .max(LABEL_COLORS.length * 2)
+  .transform(sortLabelColors)
+
 const quoteInputFields = quoteFieldsInput.extend({
   personId: z.string().min(1, 'Pick who said it'),
   tags: tagsInput,
+  labels: labelsInput,
 })
 
 export const createQuoteInput = quoteInputFields.extend({
   tags: tagsInput.default([]),
+  labels: labelsInput.default([]),
 })
 export type CreateQuoteInput = z.input<typeof createQuoteInput>
 
-/** Omitted fields are left unchanged; `tags` replaces the whole set. */
+/** Omitted fields are left unchanged; `tags` and `labels` replace the whole set. */
 export const updateQuoteInput = quoteInputFields.partial()
 export type UpdateQuoteInput = z.input<typeof updateQuoteInput>
+
+export const labelRefSchema = z.object({
+  color: labelColorSchema,
+  name: z.string(),
+})
+export type LabelRef = z.infer<typeof labelRefSchema>
 
 export const quoteSchema = z.object({
   id: z.string(),
@@ -129,6 +148,8 @@ export const quoteSchema = z.object({
   person: personRefSchema,
   createdBy: userRefSchema,
   tags: z.array(z.string()),
+  /** In palette order. */
+  labels: z.array(labelRefSchema),
   reactions: z.array(reactionSummarySchema),
   canEdit: z.boolean(),
 })
@@ -136,6 +157,25 @@ export type Quote = z.infer<typeof quoteSchema>
 
 export const tagSchema = z.object({ name: z.string(), quoteCount: z.number() })
 export type Tag = z.infer<typeof tagSchema>
+
+export const labelSchema = labelRefSchema.extend({ quoteCount: z.number() })
+export type Label = z.infer<typeof labelSchema>
+
+export const updateLabelInput = z.object({
+  name: z
+    .string()
+    .transform(collapseWhitespace)
+    .pipe(
+      z
+        .string()
+        .min(1, 'Name is required')
+        .max(
+          LABEL_NAME_MAX,
+          `Name must be at most ${LABEL_NAME_MAX} characters`,
+        ),
+    ),
+})
+export type UpdateLabelInput = z.input<typeof updateLabelInput>
 
 export const tagListQuery = z.object({ prefix: z.string().optional() })
 
@@ -150,6 +190,7 @@ export const QUOTE_PAGE_MAX = 50
 export const quoteListQuery = z.object({
   cursor: z.string().optional(),
   tag: z.string().optional(),
+  label: labelColorSchema.optional(),
   q: z.string().max(200).optional(),
   personId: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(QUOTE_PAGE_MAX).default(20),

@@ -52,6 +52,18 @@
 
 :root {
   color-scheme: light dark;
+  /*
+   * Highlighter-pen colours for quote labels. Kept out of @theme because
+   * they're only read via var() (see .marker), which Tailwind would prune.
+   */
+  --color-label-red: #ff8473;
+  --color-label-orange: #ffad4f;
+  --color-label-yellow: #ffe45c;
+  --color-label-green: #93df7f;
+  --color-label-blue: #83c5ff;
+  --color-label-purple: #c4a2ff;
+  --color-label-pink: #ff9ccf;
+  --color-label-gray: #c9c0ae;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -204,6 +216,36 @@ body::after {
         100deg,
         transparent 0 2%,
         color-mix(in oklab, var(--color-amber-500) 55%, transparent) 3% 96%,
+        transparent 97%
+      );
+    }
+  }
+
+  /*
+   * A label's highlighter colour. Set --marker to one of the
+   * --color-label-* values; .marker swipes it behind text, .swatch fills.
+   */
+  .marker {
+    background-image: linear-gradient(
+      100deg,
+      transparent 0 2%,
+      color-mix(in oklab, var(--marker) 92%, transparent) 3% 96%,
+      transparent 97%
+    );
+    background-size: 100% 0.72em;
+    background-position: 0 86%;
+    background-repeat: no-repeat;
+    box-decoration-break: clone;
+  }
+  .swatch {
+    background-color: var(--marker);
+  }
+  @media (prefers-color-scheme: dark) {
+    .marker {
+      background-image: linear-gradient(
+        100deg,
+        transparent 0 2%,
+        color-mix(in oklab, var(--marker) 50%, transparent) 3% 96%,
         transparent 97%
       );
     }

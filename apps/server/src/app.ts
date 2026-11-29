@@ -6,6 +6,7 @@ import type { Db } from './db/client'
 import { users } from './db/schema'
 import { errorBody, handleError } from './http'
 import { identity, requireAdmin, type AppEnv } from './identity'
+import { labelRoutes } from './labels'
 import { jsonLogger, requestLog, type LogEnv, type Logger } from './log'
 import { peopleRoutes } from './people'
 import { quoteRoutes } from './quotes'
@@ -47,6 +48,7 @@ export function createApp({ db, config, log = jsonLogger }: AppDeps) {
   api.route('/quotes', quoteRoutes(db))
   api.route('/quotes', reactionRoutes(db))
   api.route('/tags', tagRoutes(db))
+  api.route('/labels', labelRoutes(db))
 
   const app = new Hono<LogEnv>()
   app.use('*', requestLog(log))

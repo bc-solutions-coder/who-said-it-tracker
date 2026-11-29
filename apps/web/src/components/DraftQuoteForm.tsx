@@ -19,7 +19,9 @@ export function DraftQuoteForm({ draftKey, initial, ...props }: Props) {
   const draft = useDraft<QuoteFormValues>(draftKey)
   const [showRestored, setShowRestored] = useState(Boolean(draft.restored))
   const [formKey, setFormKey] = useState(0)
-  const [start, setStart] = useState(draft.restored ?? initial)
+  const [start, setStart] = useState(
+    draft.restored ? { ...initial, ...draft.restored } : initial,
+  )
 
   function discard() {
     draft.clear()

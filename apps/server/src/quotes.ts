@@ -10,10 +10,18 @@ import {
   type QuotePage,
 } from '@quotable/shared'
 import type { Db } from './db/client'
-import { people, quoteTags, quotes, tags, users } from './db/schema'
+import {
+  people,
+  quoteLabels,
+  quoteTags,
+  quotes,
+  tags,
+  users,
+} from './db/schema'
 import { ApiError, forbidden, notFound } from './http'
 import { newId, now } from './ids'
 import { requireAdmin, type AppEnv, type Viewer } from './identity'
+import { labelsForQuotes, setQuoteLabels } from './labels'
 import { reactionsForQuotes } from './reactions'
 import { matchesSearch } from './search'
 import { setQuoteTags, tagsForQuotes } from './tags'
@@ -53,6 +61,7 @@ function toQuote(
   row: QuoteSelection,
   viewer: Viewer,
   tagNames: string[] = [],
+  labelList: Quote['labels'] = [],
   reactionList: Quote['reactions'] = [],
 ): Quote {
   return {
@@ -66,13 +75,14 @@ function toQuote(
     person: { id: row.personId, name: row.personName },
     createdBy: { id: row.creatorId, displayName: row.creatorName },
     tags: tagNames,
+    labels: labelList,
     reactions: reactionList,
     // Deleted quotes are read-only until an admin restores them.
     canEdit: !row.deletedAt && canEditQuote(viewer, row.creatorId),
   }
 }
 
-/** Convert rows to API quotes, batch-loading their tags and reactions. */
+/** Convert rows to API quotes, batch-loading their tags, labels and reactions. */
 export function toQuotes(
   db: Db,
   rows: QuoteSelection[],
@@ -81,11 +91,18 @@ export function toQuotes(
 ) {
   const ids = rows.map((r) => r.id)
   const tagMap = tagsForQuotes(db, ids)
+  const labelMap = labelsForQuotes(db, ids)
   const reactionMap = reactionsForQuotes(db, ids, viewer.user.id, {
     withUsers: withReactors,
   })
   return rows.map((row) =>
-    toQuote(row, viewer, tagMap.get(row.id), reactionMap.get(row.id)),
+    toQuote(
+      row,
+      viewer,
+      tagMap.get(row.id),
+      labelMap.get(row.id),
+      reactionMap.get(row.id),
+    ),
   )
 }
 
@@ -143,11 +160,25 @@ function hasTag(db: Db, name: string) {
   )
 }
 
+function hasLabel(db: Db, color: string) {
+  return exists(
+    db
+      .select({ one: quoteLabels.quoteId })
+      .from(quoteLabels)
+      .where(
+        and(eq(quoteLabels.quoteId, quotes.id), eq(quoteLabels.color, color)),
+      ),
+  )
+}
+
 export function quoteRoutes(db: Db) {
   const r = new Hono<AppEnv>()
 
   r.get('/', (c) => {
-    const { cursor, limit, tag, q, personId } = parseQuery(c, quoteListQuery)
+    const { cursor, limit, tag, label, q, personId } = parseQuery(
+      c,
+      quoteListQuery,
+    )
     const tagName = tag === undefined ? undefined : (normalizeTag(tag) ?? '')
     const rows = selectQuotes(db)
       .where(
@@ -155,6 +186,7 @@ export function quoteRoutes(db: Db) {
           isNull(quotes.deletedAt),
           cursor ? lt(quotes.id, cursor) : undefined,
           tagName === undefined ? undefined : hasTag(db, tagName),
+          label ? hasLabel(db, label) : undefined,
           personId ? eq(quotes.personId, personId) : undefined,
           q ? matchesSearch(q) : undefined,
         ),
@@ -213,6 +245,7 @@ export function quoteRoutes(db: Db) {
         })
         .run()
       setQuoteTags(tx, id, input.tags)
+      setQuoteLabels(tx, id, input.labels)
     })
     return c.json(findQuote(db, viewer, id), 201)
   })
@@ -235,6 +268,7 @@ export function quoteRoutes(db: Db) {
         .where(eq(quotes.id, id))
         .run()
       if (input.tags !== undefined) setQuoteTags(tx, id, input.tags)
+      if (input.labels !== undefined) setQuoteLabels(tx, id, input.labels)
     })
     return c.json(findQuote(db, viewer, id))
   })
